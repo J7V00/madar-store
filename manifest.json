@@ -1,0 +1,24 @@
+{
+  "name": "مصحف الهدى - القرآن الكريم والحفظ",
+  "short_name": "مصحف الهدى",
+  "description": "مصحف المدينة النبوية المصور مع التتبع الصوتي والحفظ الذكي بدون إنترنت",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#064E3B",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
