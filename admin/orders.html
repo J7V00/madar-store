@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إدارة الطلبات | لوحة تحكم مدار MADAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0e172a;
+      --navy-mid: #192747;
+      --navy-dark: #090f1d;
+      --gold: #c8a256;
+      --gold-light: #f4e6c8;
+      --gold-dark: #96722b;
+      --ivory: #f6f3ec;
+      --card: #fcfaf5;
+      --white: #ffffff;
+      --text: #0e172a;
+      --muted: #64748b;
+      --border: rgba(200, 162, 86, 0.35);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --sidebar-w: 265px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* منع ارتداد وتطاير الصفحة عند التمرير السريع */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Tajawal', Tahoma, sans-serif;
+      background: var(--ivory);
+      color: var(--text);
+    }
+
+    /* ================= الهيكل العام الموحّد مع لوحة التحكم ================= */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+      overflow: hidden;
+      transition: grid-template-columns 0.25s ease;
+    }
+    .admin-shell.sidebar-collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+
+    .admin-sidebar {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-left: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      white-space: nowrap;
+      transition: padding 0.25s ease, opacity 0.2s ease;
+    }
+    .admin-shell.sidebar-collapsed .admin-sidebar {
+      padding: 16px 0;
+      opacity: 0;
+      pointer-events: none;
+      border-left: 0;
+    }
+
+    /* بطاقة شعار مدار الأصلي */
+    .madar-logo-card {
+      background: #0b1324;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .madar-logo-card img {
+      max-width: 155px;
+      max-height: 64px;
+      object-fit: contain;
+      display: block;
+    }
+    .madar-logo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .madar-logo-fallback .ar-name { font-size: 26px; font-weight: 900; color: var(--gold-light); }
+    .madar-logo-fallback .en-name { font-family: 'Times New Roman', serif; font-size: 12px; letter-spacing: 4px; color: var(--gold); }
+
+    .admin-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .admin-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.16s;
+    }
+    .admin-nav a:hover {
+      background: rgba(200, 162, 86, 0.16);
+      color: var(--gold-light);
+    }
+    .admin-nav a.active {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .sidebar-section-label {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 12px 10px 4px;
+      font-weight: 800;
+    }
+
+    .btn-logout-side {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-logout-side:hover {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    /* ================= المنطقة الرئيسية ================= */
+    .main-viewport {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: var(--gold-light);
+      height: 66px;
+      min-height: 66px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.16s;
+    }
+    .hamburger-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .manager-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+    }
+    .manager-pill .info strong { display: block; font-size: 13.5px; color: #fff; }
+    .manager-pill .info small { display: block; font-size: 11px; color: #4ade80; }
+    .manager-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      color: var(--navy);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .content-container {
+      padding: 22px 28px 36px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* ================= شريط العنوان العلوي ================= */
+    .page-header-bar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.03);
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: var(--gold-dark);
+    }
+    .title-group h1 { font-size: 23px; font-weight: 900; color: var(--navy); }
+    .title-group p { font-size: 13px; color: var(--muted); }
+
+    .btn-refresh {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.16s;
+    }
+    .btn-refresh:hover { background: var(--navy-mid); }
+
+    /* ================= بطاقات ملخص الطلبات ================= */
+    .orders-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-mini-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stat-mini-card small { display: block; font-size: 13px; font-weight: 800; color: var(--muted); }
+    .stat-mini-card strong { display: block; font-size: 22px; font-weight: 900; color: var(--navy); margin-top: 2px; }
+    .stat-badge-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* ================= شريط البحث والفلترة ================= */
+    .filter-toolbar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+      position: relative;
+    }
+    .search-input-wrap input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px 0 38px;
+      border: 1.5px solid #dfd0b3;
+      border-radius: 11px;
+      background: var(--white);
+      font: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+    .search-input-wrap input:focus { border-color: var(--gold-dark); }
+    .search-input-wrap span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+    }
+
+    .status-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-pill-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--navy);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .status-pill-btn.active {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    /* ================= جدول الطلبات الظاهر دائماً ================= */
+    .table-panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.03);
+    }
+    .table-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .table-panel-head h2 {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+    table.orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13.5px;
+    }
+    table.orders-table th {
+      background: var(--navy);
+      color: var(--gold-light);
+      padding: 13px 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    table.orders-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #f1ece1;
+      vertical-align: middle;
+    }
+    table.orders-table tr:hover td { background: #fcfaf5; }
+
+    .badge-status {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .st-pending { background: var(--amber-bg); color: var(--amber); }
+    .st-processing { background: var(--blue-bg); color: var(--blue); }
+    .st-completed { background: var(--green-bg); color: var(--green); }
+    .st-cancelled { background: var(--red-bg); color: var(--red); }
+
+    .status-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #d6c5a5;
+      background: var(--ivory);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-view-order {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--navy);
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-del-order {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: var(--red-bg);
+      color: var(--red);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ================= نافذة تفاصيل الطلب ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(14, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(540px, 100%);
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 9999;
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .admin-footer {
+      margin-top: auto;
+      background: var(--navy-dark);
+      color: var(--gold);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1150px) {
+      .orders-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-sidebar { position: fixed; inset: 0 0 0 auto; width: 265px; z-index: 200; }
+      .admin-shell.sidebar-collapsed .admin-sidebar { transform: translateX(105%); opacity: 1; }
+      .orders-stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-shell" id="adminShell">
+    <!-- ================= 1. الشريط الجانبي الكامل الموحّد ================= -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="dashboard.html" class="madar-logo-card">
+        <img src="../assets/icons/icon madar.png" alt="شعار مدار MADAR" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+        <div class="madar-logo-fallback" id="logoFallback">
+          <span class="ar-name">مدار ✦</span>
+          <span class="en-name">MADAR</span>
+        </div>
+      </a>
+
+      <nav class="admin-nav">
+        <a href="dashboard.html"><span>⌂</span> لوحة التحكم</a>
+        <a href="products.html"><span>▣</span> المنتجات</a>
+        <a href="add-product.html"><span>＋</span> إضافة منتج</a>
+        <a href="storefront-manager.html"><span>✦</span> إدارة الواجهة والأقسام</a>
+        <a class="active" href="orders.html"><span>🛒</span> الطلبات</a>
+        <a href="customers.html"><span>♟</span> العملاء</a>
+        <a href="categories.html"><span>▦</span> الأقسام</a>
+        <a href="discounts.html"><span>◆</span> الخصومات</a>
+        <a href="ads.html"><span>◀</span> الإعلانات</a>
+        <a href="reports.html"><span>▥</span> التقارير والمبيعات</a>
+
+        <div class="sidebar-section-label">المتجر</div>
+        <a href="dashboard.html#store-health-panel"><span>●</span> حالة المتجر</a>
+        <a href="settings.html"><span>⚙</span> إعدادات المتجر</a>
+        <a href="profile.html"><span>👤</span> حساب المدير</a>
+        <a href="../index.html"><span>↗</span> الصفحة الرئيسية للمتجر</a>
+      </nav>
+
+      <button type="button" class="btn-logout-side" onclick="adminLogout()">↪ تسجيل الخروج</button>
+    </aside>
+
+    <!-- ================= 2. المحتوى الرئيسي ================= -->
+    <div class="main-viewport">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button type="button" class="hamburger-btn" id="toggleSidebarBtn" title="طي / فتح القائمة الجانبية" aria-label="القائمة">☰</button>
+          <div class="manager-pill">
+            <div class="manager-avatar">أ</div>
+            <div class="info">
+              <strong>أمجد بلال</strong>
+              <small>● مدير النظام</small>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--gold-light); font-weight:700;" id="liveClockDisplay"></div>
+      </header>
+
+      <main class="content-container">
+        <!-- شريط العنوان -->
+        <section class="page-header-bar">
+          <div class="title-group">
+            <div class="title-icon-box">🛒</div>
+            <div>
+              <h1>إدارة الطلبات</h1>
+              <p>متابعة طلبات العملاء وتحديث حالاتها وتفاصيل المنتجات والمبالغ</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn-refresh" onclick="loadOrdersData()">↻ تحديث قائمة الطلبات</button>
+        </section>
+
+        <!-- بطاقات الإحصائيات -->
+        <section class="orders-stats-grid">
+          <div class="stat-mini-card">
+            <div>
+              <small>إجمالي الطلبات</small>
+              <strong id="statTotalOrders">0</strong>
+            </div>
+            <div class="stat-badge-icon">🛒</div>
+          </div>
+
+          <div class="stat-mini-card">
+            <div>
+              <small>قيد المراجعة / التجهيز</small>
+              <strong id="statPendingOrders">0</strong>
+            </div>
+            <div class="stat-badge-icon">⏳</div>
+          </div>
+
+          <div class="stat-mini-card">
+            <div>
+              <small>الطلبات المكتملة</small>
+              <strong id="statCompletedOrders">0</strong>
+            </div>
+            <div class="stat-badge-icon">✓</div>
+          </div>
+
+          <div class="stat-mini-card">
+            <div>
+              <small>إجمالي قيمة الطلبات</small>
+              <strong id="statTotalRevenue">0.00 ريال</strong>
+            </div>
+            <div class="stat-badge-icon">💰</div>
+          </div>
+        </section>
+
+        <!-- البحث وفلترة الحالات -->
+        <section class="filter-toolbar">
+          <div class="search-input-wrap">
+            <input type="search" id="orderSearchInput" placeholder="ابحث برقم الطلب، اسم العميل، البريد، أو المدينة...">
+            <span>🔍</span>
+          </div>
+
+          <div class="status-filter-pills" id="statusFilterPills">
+            <button type="button" class="status-pill-btn active" data-status="all">الكل</button>
+            <button type="button" class="status-pill-btn" data-status="pending">قيد المراجعة</button>
+            <button type="button" class="status-pill-btn" data-status="processing">جاري التجهيز</button>
+            <button type="button" class="status-pill-btn" data-status="completed">مكتمل</button>
+            <button type="button" class="status-pill-btn" data-status="cancelled">ملغي</button>
+          </div>
+        </section>
+
+        <!-- جدول الطلبات الظاهر دائماً -->
+        <section class="table-panel">
+          <div class="table-panel-head">
+            <h2>📋 جدول الطلبات</h2>
+            <span style="font-size:13px; color:var(--muted); font-weight:800;">عدد الطلبات: <span id="visibleOrdersCount">0</span></span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>رقم الطلب</th>
+                  <th>العميل / اسم المستخدم</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>المدينة</th>
+                  <th>المنتجات المطلوبة</th>
+                  <th>المبلغ الإجمالي</th>
+                  <th>الحالة</th>
+                  <th>تغيير الحالة</th>
+                  <th>التاريخ واليوم</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr>
+                  <td style="color:var(--muted);">—</td>
+                  <td style="color:var(--muted);">بانتظار طلبات العملاء</td>
+                  <td style="color:var(--muted);">—</td>
+                  <td style="color:var(--muted);">—</td>
+                  <td style="color:var(--muted);">ستظهر هنا فور إتمام الطلب من المتجر</td>
+                  <td style="color:var(--muted);">0.00 ريال</td>
+                  <td><span class="badge-status st-pending">بانتظار الطلبات</span></td>
+                  <td style="color:var(--muted);">—</td>
+                  <td style="color:var(--muted);">—</td>
+                  <td style="color:var(--muted);">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer class="admin-footer">
+        <span>MADAR © 2026</span>
+        <span>مع مدار.. تسوق أذكى</span>
+        <span>دعم فني آمن وموثوق</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- نافذة عرض تفاصيل الطلب -->
+  <div class="modal-backdrop" id="orderDetailsModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1.5px solid var(--border); margin-bottom:16px;">
+        <h3 style="font-size:19px; font-weight:900; color:var(--navy);" id="modalOrderTitle">تفاصيل الطلب</h3>
+        <button type="button" onclick="closeOrderModal()" style="width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="modalOrderBody" style="font-size:14px; line-height:1.8;"></div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script>
+    "use strict";
+
+    // 1. زر الثلاث خطوط (☰) لطي وفتح الشريط الجانبي
+    const adminShell = document.getElementById("adminShell");
+    const toggleBtn = document.getElementById("toggleSidebarBtn");
+    if (localStorage.getItem("madar_sidebar_collapsed") === "1") {
+      adminShell.classList.add("sidebar-collapsed");
+    }
+    toggleBtn.addEventListener("click", () => {
+      adminShell.classList.toggle("sidebar-collapsed");
+      localStorage.setItem(
+        "madar_sidebar_collapsed",
+        adminShell.classList.contains("sidebar-collapsed") ? "1" : "0"
+      );
+    });
+
+    document.getElementById("liveClockDisplay").textContent = new Date().toLocaleDateString("ar-SA", {
+      weekday: "long",
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+
+    let allOrders = [];
+    let currentStatusFilter = "all";
+
+    function showToast(msg) {
+      const b = document.getElementById("toastBanner");
+      b.textContent = msg;
+      b.style.display = "block";
+      setTimeout(() => { b.style.display = "none"; }, 3200);
+    }
+
+    (function checkUrlFilter() {
+      const params = new URLSearchParams(window.location.search);
+      const f = params.get("filter");
+      if (f) {
+        currentStatusFilter = f;
+        document.querySelectorAll(".status-pill-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.status === f);
+        });
+      }
+    })();
+
+    async function loadOrdersData() {
+      try {
+        const res = await fetch("/api/admin/orders", { credentials: "same-origin", cache: "no-store" });
+        const data = res.ok ? await res.json() : { orders: [] };
+        allOrders = Array.isArray(data.orders) ? data.orders : [];
+      } catch {
+        allOrders = [];
+      }
+
+      updateOrderStats();
+      renderOrdersTable();
+    }
+
+    function updateOrderStats() {
+      const totalCount = allOrders.length;
+      const pendingCount = allOrders.filter(o => (o.status || "pending") === "pending" || o.status === "processing").length;
+      const completedCount = allOrders.filter(o => o.status === "completed").length;
+      const totalRevenue = allOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      document.getElementById("statTotalOrders").textContent = totalCount.toLocaleString("en-US");
+      document.getElementById("statPendingOrders").textContent = pendingCount.toLocaleString("en-US");
+      document.getElementById("statCompletedOrders").textContent = completedCount.toLocaleString("en-US");
+      document.getElementById("statTotalRevenue").textContent = `${totalRevenue.toLocaleString("en-US", { minimumFractionDigits: 2 })} ريال`;
+    }
+
+    function getStatusBadgeClass(st) {
+      if (st === "completed") return "badge-status st-completed";
+      if (st === "processing") return "badge-status st-processing";
+      if (st === "cancelled") return "badge-status st-cancelled";
+      return "badge-status st-pending";
+    }
+
+    function getStatusText(st, customText) {
+      if (customText && st === "pending") return customText;
+      const map = {
+        pending: "قيد المراجعة",
+        processing: "جاري التجهيز",
+        completed: "مكتمل",
+        cancelled: "ملغي"
+      };
+      return map[st] || customText || "قيد المراجعة";
+    }
+
+    function formatItemsSummary(items, summaryText) {
+      if (Array.isArray(items) && items.length > 0) {
+        return items.map(it => `${it.name} (×${it.quantity || 1})`).join("، ");
+      }
+      return summaryText || "طلب منتجات مدار";
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      const q = document.getElementById("orderSearchInput").value.trim().toLowerCase();
+
+      const filtered = allOrders.filter(o => {
+        const st = o.status || "pending";
+        const matchStatus = currentStatusFilter === "all" || st === currentStatusFilter;
+        const textBlob = [
+          o.id,
+          o.customer_name,
+          o.name,
+          o.username,
+          o.email,
+          o.city,
+          formatItemsSummary(o.items, o.products_summary)
+        ].join(" ").toLowerCase();
+
+        const matchQuery = !q || textBlob.includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      document.getElementById("visibleOrdersCount").textContent = filtered.length.toLocaleString("en-US");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td style="color:var(--muted);">—</td>
+            <td style="color:var(--muted);">لا توجد طلبات مسجلة بعد</td>
+            <td style="color:var(--muted);">—</td>
+            <td style="color:var(--muted);">—</td>
+            <td style="color:var(--muted);">ستظهر هنا فور إتمام الطلب من المتجر</td>
+            <td style="color:var(--muted);">0.00 ريال</td>
+            <td><span class="badge-status st-pending">بانتظار الطلبات</span></td>
+            <td style="color:var(--muted);">—</td>
+            <td style="color:var(--muted);">—</td>
+            <td style="color:var(--muted);">—</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const st = o.status || "pending";
+        const dt = new Date(o.createdAt || o.date || Date.now());
+        const dateLabel = isNaN(dt.getTime())
+          ? "-"
+          : dt.toLocaleDateString("ar-SA", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+
+        return `
+          <tr>
+            <td><strong>#${o.id || "-"}</strong></td>
+            <td>
+              <strong>${o.customer_name || o.name || "عميل مدار"}</strong><br>
+              <small style="color:var(--muted);">@${o.username || "customer"}</small>
+            </td>
+            <td dir="ltr" style="text-align:right;">${o.email || "-"}</td>
+            <td>${o.city || "الرياض"}</td>
+            <td>${formatItemsSummary(o.items, o.products_summary)}</td>
+            <td><strong>${(Number(o.total) || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })} ريال</strong></td>
+            <td><span class="${getStatusBadgeClass(st)}">${getStatusText(st, o.status_text)}</span></td>
+            <td>
+              <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+                <option value="pending" ${st === "pending" ? "selected" : ""}>قيد المراجعة</option>
+                <option value="processing" ${st === "processing" ? "selected" : ""}>جاري التجهيز</option>
+                <option value="completed" ${st === "completed" ? "selected" : ""}>مكتمل</option>
+                <option value="cancelled" ${st === "cancelled" ? "selected" : ""}>ملغي</option>
+              </select>
+            </td>
+            <td>${dateLabel}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-view-order" onclick="openOrderDetails('${o.id}')">التفاصيل</button>
+                <button type="button" class="btn-del-order" onclick="deleteOrder('${o.id}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const statusTextMap = {
+        pending: "قيد المراجعة",
+        processing: "جاري التجهيز",
+        completed: "مكتمل",
+        cancelled: "ملغي"
+      };
+
+      const target = allOrders.find(o => String(o.id) === String(orderId));
+      if (target) {
+        target.status = newStatus;
+        target.status_text = statusTextMap[newStatus] || newStatus;
+      }
+
+      try {
+        await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ status: newStatus, status_text: statusTextMap[newStatus] })
+        }).catch(() => {});
+      } catch {}
+
+      updateOrderStats();
+      renderOrdersTable();
+      showToast(`تم تحديث حالة الطلب #${orderId} إلى «${statusTextMap[newStatus]}».`);
+    }
+
+    async function deleteOrder(orderId) {
+      if (!confirm(`هل أنت متأكد من حذف الطلب #${orderId}؟`)) return;
+      allOrders = allOrders.filter(o => String(o.id) !== String(orderId));
+
+      try {
+        await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+          method: "DELETE",
+          credentials: "same-origin"
+        }).catch(() => {});
+      } catch {}
+
+      updateOrderStats();
+      renderOrdersTable();
+      showToast(`تم حذف الطلب #${orderId}.`);
+    }
+
+    function openOrderDetails(orderId) {
+      const o = allOrders.find(item => String(item.id) === String(orderId));
+      if (!o) return;
+
+      const itemsRows = Array.isArray(o.items) && o.items.length
+        ? o.items.map(it => `
+            <div style="display:flex; justify-content:space-between; padding:8px 10px; background:#fff; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;">
+              <span><strong>${it.name}</strong> × ${it.quantity || 1}</span>
+              <strong>${((Number(it.price) || 0) * (Number(it.quantity) || 1)).toLocaleString("en-US")} ريال</strong>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted);">${o.products_summary || "طلب منتجات مدار"}</p>`;
+
+      document.getElementById("modalOrderTitle").textContent = `تفاصيل الطلب #${o.id}`;
+      document.getElementById("modalOrderBody").innerHTML = `
+        <p><strong>العميل:</strong> ${o.customer_name || o.name || "عميل مدار"} (@${o.username || "customer"})</p>
+        <p><strong>البريد الإلكتروني:</strong> ${o.email || "-"}</p>
+        <p><strong>المدينة:</strong> ${o.city || "الرياض"}</p>
+        <p><strong>الحالة الحالية:</strong> <span class="${getStatusBadgeClass(o.status || 'pending')}">${getStatusText(o.status, o.status_text)}</span></p>
+        <hr style="margin:12px 0; border:0; border-top:1px solid var(--border);">
+        <p style="margin-bottom:8px;"><strong>المنتجات المطلوبة:</strong></p>
+        ${itemsRows}
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:900; color:var(--navy); margin-top:12px; padding-top:10px; border-top:1.5px solid var(--border);">
+          <span>الإجمالي النهائي:</span>
+          <span>${(Number(o.total) || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })} ريال</span>
+        </div>
+      `;
+
+      document.getElementById("orderDetailsModal").classList.add("open");
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderDetailsModal").classList.remove("open");
+    }
+
+    document.getElementById("orderSearchInput").addEventListener("input", renderOrdersTable);
+
+    document.querySelectorAll(".status-pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".status-pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStatusFilter = btn.dataset.status || "all";
+        renderOrdersTable();
+      });
+    });
+
+    function adminLogout() {
+      fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+      localStorage.removeItem("madar_active_user");
+      window.location.href = "../auth/login.html";
+    }
+
+    loadOrdersData();
+  </script>
+</body>
+</html>

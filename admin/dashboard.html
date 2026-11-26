@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم | مدار MADAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0e172a;
+      --navy-mid: #192747;
+      --navy-dark: #090f1d;
+      --gold: #c8a256;
+      --gold-light: #f4e6c8;
+      --gold-dark: #96722b;
+      --ivory: #f6f3ec;
+      --card: #fcfaf5;
+      --white: #ffffff;
+      --text: #0e172a;
+      --muted: #64748b;
+      --border: rgba(200, 162, 86, 0.35);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --sidebar-w: 265px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* منع تطاير وارتداد الصفحة عند التمرير السريع نهائياً */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Tajawal', Tahoma, sans-serif;
+      background: var(--ivory);
+      color: var(--text);
+    }
+
+    /* ================= الهيكل العام المثبّت + طي وفتح الشريط الجانبي ================= */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+      overflow: hidden;
+      transition: grid-template-columns 0.25s ease;
+    }
+    .admin-shell.sidebar-collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+
+    .admin-sidebar {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-left: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      white-space: nowrap;
+      transition: padding 0.25s ease, opacity 0.2s ease;
+    }
+    .admin-shell.sidebar-collapsed .admin-sidebar {
+      padding: 16px 0;
+      opacity: 0;
+      pointer-events: none;
+      border-left: 0;
+    }
+
+    /* بطاقة شعار مدار الأصلي */
+    .madar-logo-card {
+      background: #0b1324;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .madar-logo-card img {
+      max-width: 155px;
+      max-height: 64px;
+      object-fit: contain;
+      display: block;
+    }
+    .madar-logo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .madar-logo-fallback .ar-name { font-size: 26px; font-weight: 900; color: var(--gold-light); }
+    .madar-logo-fallback .en-name { font-family: 'Times New Roman', serif; font-size: 12px; letter-spacing: 4px; color: var(--gold); }
+
+    .admin-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .admin-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.16s;
+    }
+    .admin-nav a:hover {
+      background: rgba(200, 162, 86, 0.16);
+      color: var(--gold-light);
+    }
+    .admin-nav a.active {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .sidebar-section-label {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 12px 10px 4px;
+      font-weight: 800;
+    }
+
+    .btn-logout-side {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-logout-side:hover {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    /* ================= المحتوى الرئيسي بتمرير داخلي ثابت بدون تطاير ================= */
+    .main-viewport {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: var(--gold-light);
+      height: 66px;
+      min-height: 66px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.16s;
+    }
+    .hamburger-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .manager-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+    }
+    .manager-pill .info strong { display: block; font-size: 13.5px; color: #fff; }
+    .manager-pill .info small { display: block; font-size: 11px; color: #4ade80; }
+    .manager-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      color: var(--navy);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .content-container {
+      padding: 22px 28px 36px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* ================= رأس لوحة التحكم + فلاتر الفترات الزمنية ================= */
+    .dashboard-header-bar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.03);
+    }
+    .dash-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dash-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: var(--gold-dark);
+    }
+    .dash-title-group h1 { font-size: 23px; font-weight: 900; color: var(--navy); }
+    .dash-title-group p { font-size: 13px; color: var(--muted); }
+
+    .period-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .period-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--navy);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .period-chip:hover { border-color: var(--gold-dark); }
+    .period-chip.active {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .custom-days-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 12px 3px 4px;
+    }
+    .custom-days-box input {
+      width: 105px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      color: var(--navy);
+      padding: 4px;
+    }
+    .btn-apply-period {
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--navy);
+      border: 1px solid var(--gold-dark);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-apply-period:hover { background: #d6b164; }
+
+    /* ================= البطاقات الأربع للإحصائيات والأسهم ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(14, 23, 42, 0.03);
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+    .kpi-info {
+      text-align: center;
+      flex: 1;
+    }
+    .kpi-info .label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-info .value {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .kpi-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 900;
+      direction: ltr;
+    }
+    .trend-up { background: var(--green-bg); color: var(--green); }
+    .trend-down { background: var(--red-bg); color: var(--red); }
+    .trend-flat { background: #f1f5f9; color: #475569; }
+
+    /* ================= صف حالة المتجر + الرسم البياني للمبيعات ================= */
+    .middle-analytics-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .panel-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(14, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .store-health-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 0;
+    }
+    .health-illustration {
+      font-size: 58px;
+      margin-bottom: 12px;
+    }
+    .health-status-pill {
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      border: 1.5px solid var(--gold);
+      margin-bottom: 14px;
+    }
+    .health-weak { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+    .health-fair { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
+    .health-avg { background: #f4e6c8; color: #78350f; border-color: #c8a256; }
+    .health-good { background: #dcfce7; color: #166534; border-color: #4ade80; }
+    .health-excellent { background: #0e172a; color: #ffd984; border-color: #c8a256; }
+
+    .avg-order-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avg-order-box small { display: block; font-size: 12px; color: var(--muted); }
+    .avg-order-box strong { font-size: 18px; font-weight: 900; color: var(--navy); }
+
+    .chart-wrapper {
+      width: 100%;
+      overflow: hidden;
+      padding: 4px 4px 0;
+    }
+    .sales-svg-chart {
+      width: 100%;
+      height: 235px;
+      display: block;
+    }
+
+    /* ================= صف الإجراءات السريعة + أحدث الطلبات ================= */
+    .bottom-ops-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+    }
+
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .quick-action-btn {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 11px 16px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: 0.16s;
+    }
+    .quick-action-btn:hover {
+      background: var(--navy-mid);
+      transform: translateY(-2px);
+    }
+    .quick-action-btn .qa-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .orders-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+    table.recent-orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+    table.recent-orders-table th {
+      background: var(--navy);
+      color: var(--gold-light);
+      padding: 11px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    table.recent-orders-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f1ece1;
+      vertical-align: middle;
+    }
+    table.recent-orders-table tr:hover td { background: #fcfaf5; }
+
+    .order-status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .order-status-pill.completed { background: #dcfce7; color: #166534; }
+
+    .admin-footer {
+      margin-top: auto;
+      background: var(--navy-dark);
+      color: var(--gold);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1280px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .middle-analytics-grid, .bottom-ops-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-sidebar { position: fixed; inset: 0 0 0 auto; width: 265px; z-index: 200; }
+      .admin-shell.sidebar-collapsed .admin-sidebar { transform: translateX(105%); opacity: 1; }
+      .kpi-grid, .quick-actions-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-shell" id="adminShell">
+    <!-- ================= 1. الشريط الجانبي الكامل بالشعار الأصلي ================= -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="dashboard.html" class="madar-logo-card">
+        <img src="../assets/icons/icon madar.png" alt="شعار مدار MADAR" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+        <div class="madar-logo-fallback" id="logoFallback">
+          <span class="ar-name">مدار ✦</span>
+          <span class="en-name">MADAR</span>
+        </div>
+      </a>
+
+      <nav class="admin-nav">
+        <a class="active" href="dashboard.html"><span>⌂</span> لوحة التحكم</a>
+        <a href="products.html"><span>▣</span> المنتجات</a>
+        <a href="add-product.html"><span>＋</span> إضافة منتج</a>
+        <a href="storefront-manager.html"><span>✦</span> إدارة الواجهة والأقسام</a>
+        <a href="orders.html"><span>🛒</span> الطلبات</a>
+        <a href="customers.html"><span>♟</span> العملاء</a>
+        <a href="categories.html"><span>▦</span> الأقسام</a>
+        <a href="discounts.html"><span>◆</span> الخصومات</a>
+        <a href="ads.html"><span>◀</span> الإعلانات</a>
+        <a href="reports.html"><span>▥</span> التقارير والمبيعات</a>
+
+        <div class="sidebar-section-label">المتجر</div>
+        <a href="#store-health-panel"><span>●</span> حالة المتجر</a>
+        <a href="settings.html"><span>⚙</span> إعدادات المتجر</a>
+        <a href="profile.html"><span>👤</span> حساب المدير</a>
+        <a href="../index.html"><span>↗</span> الصفحة الرئيسية للمتجر</a>
+      </nav>
+
+      <button type="button" class="btn-logout-side" onclick="adminLogout()">↪ تسجيل الخروج</button>
+    </aside>
+
+    <!-- ================= 2. المنطقة الرئيسية ================= -->
+    <div class="main-viewport">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button type="button" class="hamburger-btn" id="toggleSidebarBtn" title="طي / فتح القائمة الجانبية" aria-label="القائمة">☰</button>
+          <div class="manager-pill">
+            <div class="manager-avatar">أ</div>
+            <div class="info">
+              <strong>أمجد بلال</strong>
+              <small>● مدير النظام</small>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--gold-light); font-weight:700;" id="liveClockDisplay"></div>
+      </header>
+
+      <main class="content-container">
+        <!-- شريط العنوان وفلاتر الفترات الزمنية -->
+        <section class="dashboard-header-bar">
+          <div class="dash-title-group">
+            <div class="dash-icon-box">▣</div>
+            <div>
+              <h1>لوحة التحكم</h1>
+              <p>نظرة شاملة وتفاعلية على أداء متجرك في منصة مدار</p>
+            </div>
+          </div>
+
+          <div class="period-controls">
+            <button type="button" class="period-chip" data-days="1" data-label="يوم">يوم</button>
+            <button type="button" class="period-chip" data-days="2" data-label="2 يوم">2 يوم</button>
+            <button type="button" class="period-chip" data-days="5" data-label="5 أيام">5 أيام</button>
+            <button type="button" class="period-chip" data-days="7" data-label="أسبوع">أسبوع</button>
+            <button type="button" class="period-chip active" data-days="30" data-label="شهر">شهر</button>
+            <button type="button" class="period-chip" data-days="100" data-label="100 يوم">100 يوم</button>
+            <button type="button" class="period-chip" data-days="365" data-label="سنة">سنة</button>
+
+            <div class="custom-days-box">
+              <input type="number" id="customDaysInput" min="1" max="2000000" placeholder="مثلاً: 100 يوم">
+              <button type="button" class="btn-apply-period" id="applyCustomPeriodBtn">تطبيق</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- البطاقات الأربع للإحصائيات مع الحساب التلقائي للنسبة والأسهم -->
+        <section class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-info">
+              <div class="label">المبيعات (<span class="period-name-text">شهر</span>)</div>
+              <div class="value" id="kpiSalesVal">0.00 ريال</div>
+              <div class="kpi-trend trend-flat" id="kpiSalesTrend">→ 0%</div>
+            </div>
+            <div class="kpi-icon">💰</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-info">
+              <div class="label">الطلبات (<span class="period-name-text">شهر</span>)</div>
+              <div class="value" id="kpiOrdersVal">0</div>
+              <div class="kpi-trend trend-flat" id="kpiOrdersTrend">→ 0%</div>
+            </div>
+            <div class="kpi-icon">🛒</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-info">
+              <div class="label">المستخدمون (<span class="period-name-text">شهر</span>)</div>
+              <div class="value" id="kpiUsersVal">0</div>
+              <div class="kpi-trend trend-flat" id="kpiUsersTrend">→ 0%</div>
+            </div>
+            <div class="kpi-icon">♟</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-info">
+              <div class="label">المنتجات (<span class="period-name-text">شهر</span>)</div>
+              <div class="value" id="kpiProductsVal">0</div>
+              <div class="kpi-trend trend-flat" id="kpiProductsTrend">→ 0%</div>
+            </div>
+            <div class="kpi-icon">📦</div>
+          </article>
+        </section>
+
+        <!-- صف حالة المتجر + الرسم البياني المتكامل للمبيعات -->
+        <section class="middle-analytics-grid">
+          <article class="panel-card" id="store-health-panel">
+            <div class="panel-head">
+              <h2>حالة المتجر <span style="color:var(--gold-dark);">●</span></h2>
+              <span style="font-size:12px; color:var(--muted); font-weight:700;">تقييم تلقائي</span>
+            </div>
+
+            <div class="store-health-body">
+              <div class="health-illustration" id="healthEmoji">🛒</div>
+              <div class="health-status-pill health-weak" id="healthStatusLabel">المتجر يعمل بشكل ضعيف</div>
+              <div class="avg-order-box">
+                <div>
+                  <small>متوسط قيمة الطلب</small>
+                  <strong id="avgOrderValue">0.00 ريال</strong>
+                </div>
+                <span style="font-size:22px;">📊</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <h2>📊 المبيعات خلال <span id="chartPeriodTitle">شهر</span></h2>
+              <span class="kpi-trend trend-flat" id="chartSummaryBadge">→ 0%</span>
+            </div>
+
+            <div class="chart-wrapper">
+              <svg id="salesChartSvg" class="sales-svg-chart" viewBox="0 0 760 235" preserveAspectRatio="none"></svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- صف الإجراءات السريعة + أحدث الطلبات الشامل -->
+        <section class="bottom-ops-grid">
+          <article class="panel-card">
+            <div class="panel-head">
+              <h2>⚡ إجراءات سريعة</h2>
+            </div>
+
+            <div class="quick-actions-grid">
+              <a href="orders.html" class="quick-action-btn">
+                <span>عرض الطلبات</span>
+                <span class="qa-icon">🛒</span>
+              </a>
+              <a href="add-product.html" class="quick-action-btn">
+                <span>إضافة منتج</span>
+                <span class="qa-icon">＋</span>
+              </a>
+              <a href="orders.html?filter=pending" class="quick-action-btn">
+                <span>التحقق من الطلبات</span>
+                <span class="qa-icon">✓</span>
+              </a>
+              <a href="customers.html" class="quick-action-btn">
+                <span>إدارة المستخدمين</span>
+                <span class="qa-icon">♟</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <h2>📋 أحدث الطلبات</h2>
+              <a href="orders.html" style="font-size:13.5px; font-weight:800; color:var(--gold-dark); text-decoration:none;">عرض الكل ←</a>
+            </div>
+
+            <div class="orders-table-wrap">
+              <table class="recent-orders-table">
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>العميل / اسم المستخدم</th>
+                    <th>المدينة</th>
+                    <th>المنتجات المطلوبة</th>
+                    <th>المبلغ</th>
+                    <th>الحالة</th>
+                    <th>التاريخ واليوم</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody">
+                  <tr>
+                    <td colspan="7" style="text-align:center; padding:26px; color:var(--muted);">جارٍ تحميل البيانات...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <footer class="admin-footer">
+        <span>MADAR © 2026</span>
+        <span>مع مدار.. تسوق أذكى</span>
+        <span>دعم فني آمن وموثوق</span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // الترحيب بالمدير أمجد بلال لمدة 5 أيام فقط ثم يتوقف تلقائياً
+    (function showAdminWelcomeFor5Days() {
+      const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      let firstWelcomeAt = Number(localStorage.getItem("madar_admin_welcome_start") || "0");
+
+      if (!firstWelcomeAt) {
+        firstWelcomeAt = now;
+        localStorage.setItem("madar_admin_welcome_start", String(firstWelcomeAt));
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("welcome") === "admin") {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      sessionStorage.removeItem("madar_welcome_admin");
+
+      if ((now - firstWelcomeAt) <= FIVE_DAYS_MS && !sessionStorage.getItem("madar_admin_welcomed_tab")) {
+        sessionStorage.setItem("madar_admin_welcomed_tab", "1");
+        const banner = document.createElement("div");
+        banner.style.cssText = "position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:9999;background:#0e172a;color:#f4e6c8;border:2px solid #c8a256;padding:18px 36px;border-radius:18px;font-size:19px;font-weight:900;box-shadow:0 22px 55px rgba(0,0,0,0.48);text-align:center;";
+        banner.textContent = "👑 مرحباً فيك يا مدير أمجد بلال";
+        document.body.appendChild(banner);
+        setTimeout(() => banner.remove(), 6000);
+      }
+    })();
+
+    // طي وفتح الشريط الجانبي عند الضغط على زر الثلاث خطوط (☰)
+    const adminShell = document.getElementById("adminShell");
+    const toggleBtn = document.getElementById("toggleSidebarBtn");
+    if (localStorage.getItem("madar_sidebar_collapsed") === "1") {
+      adminShell.classList.add("sidebar-collapsed");
+    }
+    toggleBtn.addEventListener("click", () => {
+      adminShell.classList.toggle("sidebar-collapsed");
+      localStorage.setItem(
+        "madar_sidebar_collapsed",
+        adminShell.classList.contains("sidebar-collapsed") ? "1" : "0"
+      );
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClockDisplay").textContent = now.toLocaleDateString("ar-SA", {
+        weekday: "long",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+    updateClock();
+
+    let rawOrders = [];
+    let rawCustomers = [];
+    let rawProducts = [];
+    let selectedDays = 30;
+    let selectedLabel = "شهر";
+
+    async function fetchAllDashboardData() {
+      try {
+        const [ordRes, custRes, prodRes] = await Promise.all([
+          fetch("/api/admin/orders", { credentials: "same-origin" }).catch(() => null),
+          fetch("/api/admin/customers", { credentials: "same-origin" }).catch(() => null),
+          fetch("/api/products", { credentials: "same-origin" }).catch(() => null)
+        ]);
+
+        const ordData = ordRes && ordRes.ok ? await ordRes.json() : { orders: [] };
+        const custData = custRes && custRes.ok ? await custRes.json() : { customers: [] };
+        const prodData = prodRes && prodRes.ok ? await prodRes.json() : { products: [] };
+
+        rawOrders = Array.isArray(ordData.orders) ? ordData.orders : [];
+        rawCustomers = Array.isArray(custData.customers) ? custData.customers : [];
+        rawProducts = Array.isArray(prodData.products) ? prodData.products : [];
+
+        try {
+          const localCust = JSON.parse(localStorage.getItem("madar_customers") || "[]");
+          const map = new Map();
+          [...rawCustomers, ...localCust].forEach(c => {
+            if (c && c.email) map.set(c.email.toLowerCase(), c);
+          });
+          rawCustomers = Array.from(map.values());
+        } catch {}
+      } catch (e) {
+        console.warn("Dashboard load fallback:", e);
+      }
+
+      recalculateDashboard();
+    }
+
+    function computePercentageChange(currentVal, previousVal) {
+      if (previousVal === 0 && currentVal === 0) {
+        return { pct: 0, dir: "flat", text: "→ 0%" };
+      }
+      if (previousVal === 0 && currentVal > 0) {
+        return { pct: 100, dir: "up", text: "↗ +100%" };
+      }
+      const diff = ((currentVal - previousVal) / previousVal) * 100;
+      const rounded = Math.round(diff * 10) / 10;
+      if (rounded > 0) return { pct: rounded, dir: "up", text: `↗ +${rounded}%` };
+      if (rounded < 0) return { pct: rounded, dir: "down", text: `↘ ${rounded}%` };
+      return { pct: 0, dir: "flat", text: "→ 0%" };
+    }
+
+    function applyTrendBadge(elId, trendObj) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = trendObj.text;
+      el.className = "kpi-trend " + (
+        trendObj.dir === "up" ? "trend-up" :
+        trendObj.dir === "down" ? "trend-down" : "trend-flat"
+      );
+    }
+
+    function splitByPeriod(items, dateField, days) {
+      const now = Date.now();
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const currentStart = now - days * msPerDay;
+      const prevStart = now - (days * 2) * msPerDay;
+
+      const currentItems = [];
+      const prevItems = [];
+
+      items.forEach(item => {
+        const rawDate = item[dateField] || item.createdAt || item.date;
+        const ts = rawDate ? new Date(rawDate).getTime() : now;
+        if (isNaN(ts) || ts >= currentStart) {
+          currentItems.push(item);
+        } else if (ts >= prevStart && ts < currentStart) {
+          prevItems.push(item);
+        }
+      });
+
+      return { currentItems, prevItems };
+    }
+
+    function recalculateDashboard() {
+      document.querySelectorAll(".period-name-text").forEach(el => el.textContent = selectedLabel);
+      document.getElementById("chartPeriodTitle").textContent = selectedLabel;
+
+      const { currentItems: curOrders, prevItems: prevOrders } = splitByPeriod(rawOrders, "createdAt", selectedDays);
+      const { currentItems: curUsers, prevItems: prevUsers } = splitByPeriod(rawCustomers, "createdAt", selectedDays);
+      const { currentItems: curProducts, prevItems: prevProducts } = splitByPeriod(rawProducts, "createdAt", selectedDays);
+
+      const curSales = curOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+      const prevSales = prevOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      document.getElementById("kpiSalesVal").textContent = `${curSales.toLocaleString("en-US", { minimumFractionDigits: 2 })} ريال`;
+      document.getElementById("kpiOrdersVal").textContent = curOrders.length.toLocaleString("en-US");
+      document.getElementById("kpiUsersVal").textContent = curUsers.length.toLocaleString("en-US");
+      document.getElementById("kpiProductsVal").textContent = curProducts.length.toLocaleString("en-US");
+
+      const salesTrend = computePercentageChange(curSales, prevSales);
+      applyTrendBadge("kpiSalesTrend", salesTrend);
+      applyTrendBadge("chartSummaryBadge", salesTrend);
+      applyTrendBadge("kpiOrdersTrend", computePercentageChange(curOrders.length, prevOrders.length));
+      applyTrendBadge("kpiUsersTrend", computePercentageChange(curUsers.length, prevUsers.length));
+      applyTrendBadge("kpiProductsTrend", computePercentageChange(curProducts.length, prevProducts.length));
+
+      updateStoreHealth(curSales, curOrders.length);
+      renderSalesLineChart(curOrders);
+      renderRecentOrdersTable(curOrders);
+    }
+
+    function updateStoreHealth(totalSales, ordersCount) {
+      const pill = document.getElementById("healthStatusLabel");
+      const emoji = document.getElementById("healthEmoji");
+      const avgBox = document.getElementById("avgOrderValue");
+
+      const avg = ordersCount > 0 ? (totalSales / ordersCount) : 0;
+      avgBox.textContent = `${avg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ريال`;
+
+      pill.className = "health-status-pill ";
+      if (ordersCount === 0 && totalSales === 0) {
+        pill.textContent = "المتجر يعمل بشكل ضعيف";
+        pill.classList.add("health-weak");
+        emoji.textContent = "🛒";
+      } else if (ordersCount < 5 || totalSales < 1000) {
+        pill.textContent = "المتجر يعمل بشكل مقبول";
+        pill.classList.add("health-fair");
+        emoji.textContent = "📈";
+      } else if (ordersCount < 20 || totalSales < 5000) {
+        pill.textContent = "المتجر يعمل بشكل متوسط";
+        pill.classList.add("health-avg");
+        emoji.textContent = "⚡";
+      } else if (ordersCount < 50 || totalSales < 20000) {
+        pill.textContent = "المتجر يعمل بشكل جيد";
+        pill.classList.add("health-good");
+        emoji.textContent = "🌟";
+      } else {
+        pill.textContent = "المتجر يعمل بشكل جيد جداً";
+        pill.classList.add("health-excellent");
+        emoji.textContent = "👑";
+      }
+    }
+
+    function renderSalesLineChart(orders) {
+      const svg = document.getElementById("salesChartSvg");
+      const daysArabic = ["الجمعة", "الخميس", "الأربعاء", "الثلاثاء", "الإثنين", "الأحد", "السبت"];
+      const dayTotals = [0, 0, 0, 0, 0, 0, 0];
+
+      orders.forEach(o => {
+        const d = new Date(o.createdAt || o.date || Date.now());
+        if (!isNaN(d.getTime())) {
+          const mapIndex = { 5: 0, 4: 1, 3: 2, 2: 3, 1: 4, 0: 5, 6: 6 };
+          const idx = mapIndex[d.getDay()];
+          dayTotals[idx] += (Number(o.total) || 0);
+        }
+      });
+
+      const maxVal = Math.max(...dayTotals, 100);
+      const padLeft = 55;
+      const padRight = 45;
+      const padTop = 25;
+      const padBottom = 40;
+      const width = 760;
+      const height = 235;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const points = dayTotals.map((val, i) => {
+        const x = (width - padRight) - (i * (plotW / (daysArabic.length - 1)));
+        const y = (padTop + plotH) - ((val / maxVal) * plotH);
+        return { x, y, val, label: daysArabic[i] };
+      });
+
+      let gridHtml = "";
+      for (let step = 0; step <= 4; step++) {
+        const y = padTop + (step * (plotH / 4));
+        const labelVal = Math.round(maxVal - (step * (maxVal / 4)));
+        gridHtml += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e5dec9" stroke-width="1" />
+          <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="Tajawal">${labelVal}</text>
+        `;
+      }
+
+      const polylinePoints = points.map(p => `${p.x},${p.y}`).join(" ");
+      const areaPoints = `${points[0].x},${padTop + plotH} ${polylinePoints} ${points[points.length - 1].x},${padTop + plotH}`;
+
+      const nodesHtml = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0e172a" stroke="#c8a256" stroke-width="2.5" />
+        <text x="${p.x}" y="${height - 12}" text-anchor="middle" fill="#0e172a" font-size="13" font-weight="800" font-family="Tajawal">${p.label}</text>
+      `).join("");
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="madarAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c8a256" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#c8a256" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        <polygon points="${areaPoints}" fill="url(#madarAreaGrad)" />
+        <polyline points="${polylinePoints}" fill="none" stroke="#0e172a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        ${nodesHtml}
+      `;
+    }
+
+    function renderRecentOrdersTable(orders) {
+      const tbody = document.getElementById("recentOrdersBody");
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:26px; color:var(--muted); font-weight:700;">لا توجد طلبات مسجلة خلال هذه الفترة (${selectedLabel}).</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.slice(0, 6).map(o => {
+        const dt = new Date(o.createdAt || o.date || Date.now());
+        const dayStr = isNaN(dt.getTime()) ? "-" : dt.toLocaleDateString("ar-SA", { weekday: "short", month: "short", day: "numeric" });
+        const productsText = Array.isArray(o.items)
+          ? o.items.map(it => `${it.name} (×${it.quantity || 1})`).join("، ")
+          : (o.products_summary || "طلب منتجات مدار");
+
+        return `
+          <tr>
+            <td><strong>#${o.id || "-"}</strong></td>
+            <td>
+              <strong>${o.customer_name || o.name || "عميل مدار"}</strong><br>
+              <small style="color:var(--muted);">@${o.username || "customer"}</small>
+            </td>
+            <td>${o.city || "الرياض"}</td>
+            <td>${productsText}</td>
+            <td><strong>${(Number(o.total) || 0).toLocaleString("en-US")} ريال</strong></td>
+            <td><span class="order-status-pill ${o.status === 'completed' ? 'completed' : ''}">${o.status_text || "قيد المراجعة"}</span></td>
+            <td>${dayStr}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".period-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".period-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedDays = Number(btn.dataset.days) || 30;
+        selectedLabel = btn.dataset.label || "شهر";
+        document.getElementById("customDaysInput").value = "";
+        recalculateDashboard();
+      });
+    });
+
+    document.getElementById("applyCustomPeriodBtn").addEventListener("click", () => {
+      const val = Number(document.getElementById("customDaysInput").value);
+      if (!val || val < 1) {
+        alert("يرجى إدخال عدد أيام صحيح (مثلاً: 5 أو 100 أو 365).");
+        return;
+      }
+      document.querySelectorAll(".period-chip").forEach(b => b.classList.remove("active"));
+      selectedDays = val;
+      if (val >= 365 && val % 365 === 0) {
+        const years = val / 365;
+        selectedLabel = years === 1 ? "سنة" : `${years.toLocaleString("en-US")} سنة`;
+      } else if (val >= 3 && val <= 10) {
+        selectedLabel = `${val} أيام`;
+      } else {
+        selectedLabel = `${val.toLocaleString("en-US")} يوم`;
+      }
+      recalculateDashboard();
+    });
+
+    function adminLogout() {
+      fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+      localStorage.removeItem("madar_active_user");
+      window.location.href = "../auth/login.html";
+    }
+
+    fetchAllDashboardData();
+  </script>
+</body>
+</html>

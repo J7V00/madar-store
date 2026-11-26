@@ -1,0 +1,505 @@
+/* =========================================================
+   الهوية الملكية الموحدة لمتجر مَدار (كمبيوتر + جوال Drawer احترافي)
+   ========================================================= */
+html, body.admin-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  background: #f5f1e8 !important;
+  color: #0d1b36 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  direction: rtl !important;
+}
+
+/* إزالة جميع الخطوط السفلية من الروابط */
+.admin-page a,
+.admin-page a:hover,
+.admin-page a:focus,
+.admin-page a:visited {
+  text-decoration: none !important;
+  border-bottom: 0 !important;
+}
+
+/* إزالة أيقونة الجرس نهائياً */
+.admin-page .customers-notice,
+.admin-page .dashboard-notice {
+  display: none !important;
+}
+
+/* الحاوية الرئيسية */
+.admin-page .admin-shell,
+.admin-page .dashboard-shell.admin-shell {
+  display: flex !important;
+  flex-direction: row !important;
+  direction: rtl !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100vh !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow-x: hidden !important;
+  background: #f5f1e8 !important;
+}
+
+/* ================= الشريط الجانبي في الكمبيوتر ================= */
+@media (min-width: 901px) {
+  .admin-page .admin-sidebar,
+  .admin-page .dashboard-sidebar,
+  .admin-page .customers-sidebar,
+  .admin-page .products-sidebar {
+    order: 0 !important;
+    position: sticky !important;
+    top: 0 !important;
+    flex: 0 0 195px !important;
+    width: 195px !important;
+    min-width: 195px !important;
+    max-width: 195px !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: linear-gradient(180deg, #0b1933 0%, #071124 100%) !important;
+    border-left: 1px solid rgba(216, 179, 101, 0.22) !important;
+    padding: 8px 8px 10px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 40 !important;
+    box-shadow: -4px 0 18px rgba(8, 20, 44, 0.14) !important;
+  }
+
+  /* طي الشريط الجانبي في الكمبيوتر عند الضغط على ☰ */
+  body.sidebar-collapsed .admin-sidebar,
+  body.sidebar-collapsed .dashboard-sidebar,
+  body.sidebar-collapsed .customers-sidebar,
+  body.sidebar-collapsed .products-sidebar {
+    display: none !important;
+  }
+}
+
+/* ================= الشريط الجانبي في الجوال (Drawer ينزلق من اليمين ولا يدفع الصفحة) ================= */
+@media (max-width: 900px) {
+  .admin-page .admin-sidebar,
+  .admin-page .dashboard-sidebar,
+  .admin-page .customers-sidebar,
+  .admin-page .products-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 235px !important;
+    min-width: 235px !important;
+    max-width: 82vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: linear-gradient(180deg, #0b1933 0%, #071124 100%) !important;
+    border-left: 1.5px solid #d8b365 !important;
+    padding: 12px 10px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 9999 !important;
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.65) !important;
+    /* مخفي خارج الشاشة يميناً حتى يُضغط على زر ☰ */
+    transform: translateX(105%) !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* إظهار الشريط الجانبي من اليمين عند فتح القائمة على الجوال */
+  body.mobile-drawer-open .admin-sidebar,
+  body.mobile-drawer-open .dashboard-sidebar,
+  body.mobile-drawer-open .customers-sidebar,
+  body.mobile-drawer-open .products-sidebar {
+    transform: translateX(0) !important;
+  }
+}
+
+/* خلفية التعتيم الخفيفة عند فتح قائمة الجوال */
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 11, 24, 0.6);
+  backdrop-filter: blur(2px);
+  z-index: 9990;
+  display: none;
+}
+body.mobile-drawer-open .mobile-drawer-backdrop {
+  display: block;
+}
+
+.admin-page .admin-sidebar::after {
+  display: none !important;
+}
+
+/* بطاقة شعار مَدار */
+.madar-css-logo-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  flex: 0 0 auto !important;
+  padding: 7px 6px 6px !important;
+  margin: 0 0 8px 0 !important;
+  border-radius: 12px !important;
+  background:
+    radial-gradient(circle at 90% 10%, #0c0f14 0%, #1a1f28 16%, transparent 17%),
+    radial-gradient(circle at 10% 92%, #0c0f14 0%, #1a1f28 16%, transparent 17%),
+    linear-gradient(135deg, #fbf9f5 0%, #efe9de 52%, #f9f6f0 100%) !important;
+  border: 1.5px solid #d4af61 !important;
+  overflow: hidden !important;
+}
+.madar-css-logo-card::before,
+.madar-css-logo-card::after {
+  width: 34px !important;
+  height: 34px !important;
+}
+.madar-css-logo-card svg {
+  width: 42px !important;
+  height: 35px !important;
+  margin-bottom: 1px !important;
+}
+.madar-css-title {
+  font-size: 1.1rem !important;
+  font-weight: 900 !important;
+  line-height: 1.05 !important;
+  color: #111317 !important;
+}
+.madar-css-en-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: 82% !important;
+  margin-top: 1px !important;
+}
+.madar-css-en-row i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c5973e, transparent);
+}
+.madar-css-en-row span {
+  font-size: 0.54rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.2em !important;
+  color: #14171d !important;
+}
+.madar-css-sub {
+  font-size: 0.54rem !important;
+  font-weight: 800 !important;
+  color: #232832 !important;
+  margin-top: 1px !important;
+}
+
+/* روابط القائمة الجانبية */
+.admin-page .admin-sidebar .admin-nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  flex: 0 0 auto !important;
+}
+.admin-page .admin-sidebar .admin-nav a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-height: 31px !important;
+  padding: 5px 10px !important;
+  border-radius: 9px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  color: #e2e8f0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.admin-page .admin-sidebar .admin-nav a .nav-icon {
+  color: #d8b365 !important;
+  font-size: 0.9rem !important;
+}
+.admin-page .admin-sidebar .admin-nav a:hover {
+  background: rgba(216, 179, 101, 0.14) !important;
+  color: #ffffff !important;
+}
+.admin-page .admin-sidebar .admin-nav a.active {
+  background: linear-gradient(110deg, #e2c078 0%, #c89d4c 100%) !important;
+  color: #0b1933 !important;
+  font-weight: 900 !important;
+}
+.admin-page .admin-sidebar .admin-nav a.active .nav-icon {
+  color: #0b1933 !important;
+}
+
+.admin-page .dashboard-sidebar-meta {
+  display: grid !important;
+  gap: 3px !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(216, 179, 101, 0.2) !important;
+  flex: 0 0 auto !important;
+}
+.admin-page .dashboard-sidebar-meta span,
+.admin-page .dashboard-sidebar-meta strong,
+.admin-page .dashboard-sidebar-meta a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  color: #cbd5e1 !important;
+  font-size: 0.68rem !important;
+  padding: 3px 6px !important;
+}
+.admin-page .dashboard-sidebar-meta strong {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+}
+.admin-page .dashboard-sidebar-meta a:hover {
+  color: #f3d796 !important;
+}
+
+.admin-page .dashboard-logout {
+  margin-top: auto !important;
+  padding-top: 8px !important;
+  flex: 0 0 auto !important;
+}
+.admin-page .dashboard-logout a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  padding: 7px 10px !important;
+  border: 1px solid rgba(216, 179, 101, 0.55) !important;
+  border-radius: 9px !important;
+  background: rgba(216, 179, 101, 0.08) !important;
+  color: #f3d796 !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+}
+
+/* المحتوى الرئيسي */
+.admin-page .admin-content,
+.admin-page .dashboard-content.admin-content,
+.admin-page .customers-content,
+.admin-page .products-content {
+  order: 0 !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  padding: 0 14px 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow-x: hidden !important;
+  background: #f5f1e8 !important;
+  direction: rtl !important;
+}
+
+/* الشريط العلوي الكحلي */
+.admin-page .dashboard-globalbar,
+.admin-page .customers-topbar,
+.admin-page .products-topbar {
+  width: calc(100% + 28px) !important;
+  margin: 0 -14px 10px !important;
+  padding: 0 16px !important;
+  min-height: 52px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  direction: rtl !important;
+  background: linear-gradient(95deg, #0b1933 0%, #112447 55%, #09152b 100%) !important;
+  border-bottom: 1.5px solid rgba(216, 179, 101, 0.35) !important;
+}
+
+/* زر الثلاث خطوط (☰) واضح وبارز في اليمين */
+.admin-page .customers-menu-toggle {
+  order: -1 !important;
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(216, 179, 101, 0.6) !important;
+  background: rgba(216, 179, 101, 0.16) !important;
+  cursor: pointer !important;
+}
+.admin-page .customers-menu-toggle span {
+  display: block !important;
+  width: 18px !important;
+  height: 2px !important;
+  border-radius: 2px !important;
+  background: #f3d796 !important;
+}
+
+.admin-page .customers-manager {
+  order: 0 !important;
+  direction: rtl !important;
+}
+.admin-page .customers-avatar,
+.admin-page .dashboard-avatar {
+  background: #efe3c6 !important;
+  color: #0b1933 !important;
+  border: 1.5px solid #d8b365 !important;
+}
+.admin-page .customers-topbar-divider,
+.admin-page .customers-topbar-gold {
+  display: none !important;
+}
+
+/* ضبط البطاقات والأيام تحت الرسم البياني على الكمبيوتر والجوال */
+.admin-page .dashboard-panels {
+  grid-template-rows: auto auto !important;
+  align-items: stretch !important;
+}
+.admin-page .dashboard-chart-panel {
+  min-height: 235px !important;
+  padding-bottom: 14px !important;
+  overflow: visible !important;
+}
+.admin-page .sales-chart {
+  height: 185px !important;
+  min-height: 185px !important;
+  grid-template-rows: 150px 28px !important;
+  padding-top: 8px !important;
+}
+.admin-page .chart-x-labels {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 26px !important;
+  padding-top: 6px !important;
+  color: #0b1933 !important;
+  font-size: 0.66rem !important;
+  font-weight: 800 !important;
+}
+
+@media (max-width: 640px) {
+  .admin-page .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .admin-page .dashboard-stat strong {
+    font-size: 1.05rem !important;
+    padding-right: 42px !important;
+  }
+  .admin-page .dashboard-stat .stat-label {
+    padding-right: 42px !important;
+    font-size: 0.62rem !important;
+  }
+  .admin-page .dashboard-stat-icon {
+    width: 34px !important;
+    height: 40px !important;
+    font-size: 1.2rem !important;
+  }
+  .admin-page .dashboard-panels {
+    grid-template-columns: 1fr !important;
+  }
+  .admin-page .dashboard-chart-panel,
+  .admin-page .dashboard-store-panel,
+  .admin-page .dashboard-orders-panel,
+  .admin-page .dashboard-quick-panel {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .admin-page .chart-x-labels {
+    font-size: 0.56rem !important;
+  }
+}
+
+/* توحيد البطاقات والألوان الملكية */
+.admin-page .dashboard-title h1 span {
+  color: #c89d4c !important;
+}
+.admin-page .dashboard-panel-heading > a {
+  color: #9e7426 !important;
+  font-weight: 800 !important;
+}
+.admin-page .dashboard-date,
+.admin-page .products-add-button,
+.admin-page .btn-madar-publish {
+  background: linear-gradient(110deg, #e2c078 0%, #c89d4c 100%) !important;
+  color: #0b1933 !important;
+  border: 1px solid #b58938 !important;
+  font-weight: 900 !important;
+}
+.admin-page .dashboard-quick-links a {
+  background: #0b1933 !important;
+  color: #f3d796 !important;
+  border: 1px solid rgba(216, 179, 101, 0.45) !important;
+}
+.admin-page .dashboard-quick-links a span {
+  background: #e2c078 !important;
+  color: #0b1933 !important;
+}
+.admin-page .products-refresh,
+.admin-page .customers-refresh {
+  background: #0b1933 !important;
+  color: #f3d796 !important;
+  border: 1px solid #d8b365 !important;
+}
+.admin-page .dashboard-stat,
+.admin-page .dashboard-panel,
+.admin-page .customers-stat,
+.admin-page .customers-toolbar,
+.admin-page .customers-table-panel,
+.admin-page .products-stat,
+.admin-page .products-toolbar,
+.admin-page .products-grid-panel {
+  background: #fcfaf5 !important;
+  border: 1px solid rgba(200, 157, 76, 0.26) !important;
+  box-shadow: 0 6px 18px rgba(15, 25, 45, 0.05) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+.admin-page .dashboard-stat-icon,
+.admin-page .customers-stat-icon,
+.admin-page .products-stat-icon {
+  background: #f2e5c7 !important;
+  color: #9e7426 !important;
+  border: 1px solid rgba(200, 157, 76, 0.35) !important;
+}
+.admin-page .chart-line {
+  stroke: #0b1933 !important;
+}
+.admin-page .chart-points circle {
+  fill: #0b1933 !important;
+  stroke: #d8b365 !important;
+}
+.admin-page .customers-table-wrap,
+.admin-page .dashboard-order-table-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+.admin-page .customers-table {
+  min-width: 100% !important;
+}
+.admin-page .customers-table thead th,
+.admin-page .dashboard-order-table thead th {
+  background: #0b1933 !important;
+  color: #f3d796 !important;
+  border-bottom: 1.5px solid #d8b365 !important;
+}
+
+/* التذييل السفلي */
+.admin-page .dashboard-footer {
+  width: calc(100% + 28px) !important;
+  margin: auto -14px 0 !important;
+  padding: 0 16px !important;
+  background: #0b1933 !important;
+  color: #f3d796 !important;
+  border-top: 1px solid rgba(216, 179, 101, 0.25) !important;
+}

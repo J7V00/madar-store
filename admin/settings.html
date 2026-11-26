@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إعدادات المتجر | لوحة تحكم مدار MADAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0e172a;
+      --navy-mid: #192747;
+      --navy-dark: #090f1d;
+      --gold: #c8a256;
+      --gold-light: #f4e6c8;
+      --gold-dark: #96722b;
+      --ivory: #f6f3ec;
+      --card: #fcfaf5;
+      --white: #ffffff;
+      --text: #0e172a;
+      --muted: #64748b;
+      --border: rgba(200, 162, 86, 0.35);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --sidebar-w: 265px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* منع ارتداد وتطاير الصفحة عند التمرير السريع */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Tajawal', Tahoma, sans-serif;
+      background: var(--ivory);
+      color: var(--text);
+    }
+
+    /* ================= الهيكل العام الموحّد مع لوحة التحكم ================= */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+      overflow: hidden;
+      transition: grid-template-columns 0.25s ease;
+    }
+    .admin-shell.sidebar-collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+
+    .admin-sidebar {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-left: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      white-space: nowrap;
+      transition: padding 0.25s ease, opacity 0.2s ease;
+    }
+    .admin-shell.sidebar-collapsed .admin-sidebar {
+      padding: 16px 0;
+      opacity: 0;
+      pointer-events: none;
+      border-left: 0;
+    }
+
+    .madar-logo-card {
+      background: #0b1324;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .madar-logo-card img {
+      max-width: 155px;
+      max-height: 64px;
+      object-fit: contain;
+      display: block;
+    }
+    .madar-logo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .madar-logo-fallback .ar-name { font-size: 26px; font-weight: 900; color: var(--gold-light); }
+    .madar-logo-fallback .en-name { font-family: 'Times New Roman', serif; font-size: 12px; letter-spacing: 4px; color: var(--gold); }
+
+    .admin-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .admin-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.16s;
+    }
+    .admin-nav a:hover {
+      background: rgba(200, 162, 86, 0.16);
+      color: var(--gold-light);
+    }
+    .admin-nav a.active {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .sidebar-section-label {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 12px 10px 4px;
+      font-weight: 800;
+    }
+
+    .btn-logout-side {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-logout-side:hover {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    /* ================= المنطقة الرئيسية ================= */
+    .main-viewport {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: var(--gold-light);
+      height: 66px;
+      min-height: 66px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.16s;
+    }
+    .hamburger-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .manager-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+    }
+    .manager-pill .info strong { display: block; font-size: 13.5px; color: #fff; }
+    .manager-pill .info small { display: block; font-size: 11px; color: #4ade80; }
+    .manager-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      color: var(--navy);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .content-container {
+      padding: 22px 28px 36px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .page-header-bar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.03);
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: var(--gold-dark);
+    }
+    .title-group h1 { font-size: 23px; font-weight: 900; color: var(--navy); }
+    .title-group p { font-size: 13px; color: var(--muted); }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.03);
+      margin-bottom: 20px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2 { font-size: 18px; font-weight: 900; color: var(--navy); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #dfd0b3;
+      border-radius: 11px;
+      background: var(--white);
+      font: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+    .field input, .field select { height: 42px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold-dark); }
+
+    .btn-save-settings {
+      background: var(--gold);
+      color: var(--navy);
+      border: 1px solid var(--gold-dark);
+      padding: 12px 24px;
+      border-radius: 11px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.16s;
+    }
+    .btn-save-settings:hover { background: #d6b164; }
+
+    .btn-reset-settings {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 12px 18px;
+      border-radius: 11px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 9999;
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: none;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .admin-footer {
+      margin-top: auto;
+      background: var(--navy-dark);
+      color: var(--gold);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1100px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-sidebar { position: fixed; inset: 0 0 0 auto; width: 265px; z-index: 200; }
+      .admin-shell.sidebar-collapsed .admin-sidebar { transform: translateX(105%); opacity: 1; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-shell" id="adminShell">
+    <!-- ================= 1. الشريط الجانبي الكامل الموحّد ================= -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="dashboard.html" class="madar-logo-card">
+        <img src="../assets/icons/icon madar.png" alt="شعار مدار MADAR" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+        <div class="madar-logo-fallback" id="logoFallback">
+          <span class="ar-name">مدار ✦</span>
+          <span class="en-name">MADAR</span>
+        </div>
+      </a>
+
+      <nav class="admin-nav">
+        <a href="dashboard.html"><span>⌂</span> لوحة التحكم</a>
+        <a href="products.html"><span>▣</span> المنتجات</a>
+        <a href="add-product.html"><span>＋</span> إضافة منتج</a>
+        <a href="storefront-manager.html"><span>✦</span> إدارة الواجهة والأقسام</a>
+        <a href="orders.html"><span>🛒</span> الطلبات</a>
+        <a href="customers.html"><span>♟</span> العملاء</a>
+        <a href="categories.html"><span>▦</span> الأقسام</a>
+        <a href="discounts.html"><span>◆</span> الخصومات</a>
+        <a href="ads.html"><span>◀</span> الإعلانات</a>
+        <a href="reports.html"><span>▥</span> التقارير والمبيعات</a>
+
+        <div class="sidebar-section-label">المتجر</div>
+        <a href="dashboard.html#store-health-panel"><span>●</span> حالة المتجر</a>
+        <a class="active" href="settings.html"><span>⚙</span> إعدادات المتجر</a>
+        <a href="profile.html"><span>👤</span> حساب المدير</a>
+        <a href="../index.html"><span>↗</span> الصفحة الرئيسية للمتجر</a>
+      </nav>
+
+      <button type="button" class="btn-logout-side" onclick="adminLogout()">↪ تسجيل الخروج</button>
+    </aside>
+
+    <!-- ================= 2. المحتوى الرئيسي ================= -->
+    <div class="main-viewport">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button type="button" class="hamburger-btn" id="toggleSidebarBtn" title="طي / فتح القائمة الجانبية" aria-label="القائمة">☰</button>
+          <div class="manager-pill">
+            <div class="manager-avatar">أ</div>
+            <div class="info">
+              <strong>أمجد بلال</strong>
+              <small>● مدير النظام</small>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--gold-light); font-weight:700;" id="liveClockDisplay"></div>
+      </header>
+
+      <main class="content-container">
+        <!-- شريط العنوان -->
+        <section class="page-header-bar">
+          <div class="title-group">
+            <div class="title-icon-box">⚙</div>
+            <div>
+              <h1>إعدادات المتجر</h1>
+              <p>تحكم في هوية المتجر، العملة، الشحن، بيانات التواصل، وحالة التشغيل</p>
+            </div>
+          </div>
+
+          <a href="../index.html" target="_blank" class="btn-reset-settings" style="text-decoration:none;">↗ معاينة واجهة المتجر</a>
+        </section>
+
+        <form id="storeSettingsForm">
+          <div class="settings-grid">
+            <!-- القسم الأول: الهوية والشحن والعملة -->
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2>🏪 هوية المتجر والشحن</h2>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="storeNameAr">اسم المتجر (بالعربية) *</label>
+                  <input type="text" id="storeNameAr" required>
+                </div>
+
+                <div class="field">
+                  <label for="storeNameEn">الاسم التجاري (بالإنجليزية)</label>
+                  <input type="text" id="storeNameEn" dir="ltr" style="text-align:right;">
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="storeCurrency">العملة الافتراضية</label>
+                  <select id="storeCurrency">
+                    <option value="ريال">ريال (SAR)</option>
+                    <option value="ر.س">ر.س</option>
+                    <option value="USD">دولار (USD)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="storeStatusMode">حالة تشغيل المتجر</label>
+                  <select id="storeStatusMode">
+                    <option value="open">مفتوح ويستقبل الطلبات</option>
+                    <option value="maintenance">صيانة مؤقتة</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="shippingFeeInput">رسوم الشحن الافتراضية (ريال)</label>
+                  <input type="number" id="shippingFeeInput" min="0" step="0.5">
+                </div>
+
+                <div class="field">
+                  <label for="freeShippingThreshold">حد الشحن المجاني (ريال)</label>
+                  <input type="number" id="freeShippingThreshold" min="0" step="1">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="heroTitleInput">العنوان الرئيسي في واجهة المتجر</label>
+                <input type="text" id="heroTitleInput">
+              </div>
+            </article>
+
+            <!-- القسم الثاني: التواصل والعنوان والرسائل -->
+            <article class="panel-card">
+              <div class="panel-head">
+                <h2>📞 التواصل والموقع</h2>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="supportEmailInput">بريد الدعم والتواصل</label>
+                  <input type="email" id="supportEmailInput" dir="ltr" style="text-align:right;">
+                </div>
+
+                <div class="field">
+                  <label for="supportPhoneInput">رقم الهاتف / واتساب</label>
+                  <input type="text" id="supportPhoneInput" dir="ltr" style="text-align:right;">
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="storeCityInput">المدينة الرئيسية</label>
+                  <input type="text" id="storeCityInput">
+                </div>
+
+                <div class="field">
+                  <label for="storeSloganInput">شعار المتجر الترويجي</label>
+                  <input type="text" id="storeSloganInput">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="heroDescInput">نبذة وصفية في واجهة المتجر</label>
+                <textarea id="heroDescInput" rows="3"></textarea>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:8px;">
+                <button type="submit" class="btn-save-settings">💾 حفظ جميع الإعدادات ✓</button>
+                <button type="button" class="btn-reset-settings" onclick="restoreDefaultSettings()">استعادة الافتراضي</button>
+              </div>
+            </article>
+          </div>
+        </form>
+      </main>
+
+      <footer class="admin-footer">
+        <span>MADAR © 2026</span>
+        <span>مع مدار.. تسوق أذكى</span>
+        <span>دعم فني آمن وموثوق</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script>
+    "use strict";
+
+    // 1. زر الثلاث خطوط (☰) لطي وفتح الشريط الجانبي
+    const adminShell = document.getElementById("adminShell");
+    const toggleBtn = document.getElementById("toggleSidebarBtn");
+    if (localStorage.getItem("madar_sidebar_collapsed") === "1") {
+      adminShell.classList.add("sidebar-collapsed");
+    }
+    toggleBtn.addEventListener("click", () => {
+      adminShell.classList.toggle("sidebar-collapsed");
+      localStorage.setItem(
+        "madar_sidebar_collapsed",
+        adminShell.classList.contains("sidebar-collapsed") ? "1" : "0"
+      );
+    });
+
+    document.getElementById("liveClockDisplay").textContent = new Date().toLocaleDateString("ar-SA", {
+      weekday: "long",
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+
+    const DEFAULT_SETTINGS = {
+      storeNameAr: "مَدار",
+      storeNameEn: "MADAR STORE",
+      currency: "ريال",
+      statusMode: "open",
+      shippingFee: 25,
+      freeShippingThreshold: 299,
+      heroTitle: "اكتشف أرقى المنتجات المختارة بعناية في مَدار",
+      heroDesc: "تشكيلة متجددة من الإلكترونيات، الهواتف الذكية، الأزياء، والعطور الفاخرة مع توصيل سريع وتجربة شراء موثوقة.",
+      supportEmail: "bilal@aljalh.com",
+      supportPhone: "920000000",
+      city: "الرياض",
+      slogan: "مع مدار.. تسوق أذكى"
+    };
+
+    const SETTINGS_STORAGE_KEY = "madar_store_settings";
+
+    function showToast(msg) {
+      const b = document.getElementById("toastBanner");
+      b.textContent = msg;
+      b.style.display = "block";
+      setTimeout(() => { b.style.display = "none"; }, 3200);
+    }
+
+    function fillSettingsForm(cfg) {
+      const s = { ...DEFAULT_SETTINGS, ...(cfg || {}) };
+      document.getElementById("storeNameAr").value = s.storeNameAr;
+      document.getElementById("storeNameEn").value = s.storeNameEn;
+      document.getElementById("storeCurrency").value = s.currency;
+      document.getElementById("storeStatusMode").value = s.statusMode;
+      document.getElementById("shippingFeeInput").value = s.shippingFee;
+      document.getElementById("freeShippingThreshold").value = s.freeShippingThreshold;
+      document.getElementById("heroTitleInput").value = s.heroTitle;
+      document.getElementById("heroDescInput").value = s.heroDesc;
+      document.getElementById("supportEmailInput").value = s.supportEmail;
+      document.getElementById("supportPhoneInput").value = s.supportPhone;
+      document.getElementById("storeCityInput").value = s.city;
+      document.getElementById("storeSloganInput").value = s.slogan;
+    }
+
+    async function loadStoreSettings() {
+      try {
+        const res = await fetch("/api/admin/settings", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && data.settings) {
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(data.settings));
+            fillSettingsForm(data.settings);
+            return;
+          }
+        }
+      } catch {}
+
+      try {
+        const localCfg = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || "null");
+        fillSettingsForm(localCfg);
+      } catch {
+        fillSettingsForm(DEFAULT_SETTINGS);
+      }
+    }
+
+    document.getElementById("storeSettingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const updated = {
+        storeNameAr: document.getElementById("storeNameAr").value.trim() || "مَدار",
+        storeNameEn: document.getElementById("storeNameEn").value.trim() || "MADAR STORE",
+        currency: document.getElementById("storeCurrency").value,
+        statusMode: document.getElementById("storeStatusMode").value,
+        shippingFee: Number(document.getElementById("shippingFeeInput").value) || 0,
+        freeShippingThreshold: Number(document.getElementById("freeShippingThreshold").value) || 0,
+        heroTitle: document.getElementById("heroTitleInput").value.trim(),
+        heroDesc: document.getElementById("heroDescInput").value.trim(),
+        supportEmail: document.getElementById("supportEmailInput").value.trim(),
+        supportPhone: document.getElementById("supportPhoneInput").value.trim(),
+        city: document.getElementById("storeCityInput").value.trim() || "الرياض",
+        slogan: document.getElementById("storeSloganInput").value.trim() || "مع مدار.. تسوق أذكى",
+        updatedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updated));
+
+      try {
+        await fetch("/api/admin/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(updated)
+        }).catch(() => {});
+      } catch {}
+
+      showToast("تم حفظ إعدادات متجر مدار بنجاح!");
+    });
+
+    function restoreDefaultSettings() {
+      if (!confirm("هل تريد استعادة الإعدادات الافتراضية للمتجر؟")) return;
+      fillSettingsForm(DEFAULT_SETTINGS);
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_SETTINGS));
+      fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(DEFAULT_SETTINGS)
+      }).catch(() => {});
+      showToast("تمت استعادة الإعدادات الافتراضية.");
+    }
+
+    function adminLogout() {
+      fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+      localStorage.removeItem("madar_active_user");
+      window.location.href = "../auth/login.html";
+    }
+
+    loadStoreSettings();
+  </script>
+</body>
+</html>

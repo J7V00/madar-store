@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المنتجات | لوحة تحكم مدار MADAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0e172a;
+      --navy-mid: #192747;
+      --navy-dark: #090f1d;
+      --gold: #c8a256;
+      --gold-light: #f4e6c8;
+      --gold-dark: #96722b;
+      --ivory: #f6f3ec;
+      --card: #fcfaf5;
+      --white: #ffffff;
+      --text: #0e172a;
+      --muted: #64748b;
+      --border: rgba(200, 162, 86, 0.35);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --sidebar-w: 265px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* منع تطاير وارتداد الصفحة عند التمرير السريع */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      font-family: 'Tajawal', Tahoma, sans-serif;
+      background: var(--ivory);
+      color: var(--text);
+    }
+
+    /* ================= الهيكل العام المطابق للوحة التحكم ================= */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+      overflow: hidden;
+      transition: grid-template-columns 0.25s ease;
+    }
+    .admin-shell.sidebar-collapsed {
+      grid-template-columns: 0px 1fr;
+    }
+
+    .admin-sidebar {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-left: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      white-space: nowrap;
+      transition: padding 0.25s ease, opacity 0.2s ease;
+    }
+    .admin-shell.sidebar-collapsed .admin-sidebar {
+      padding: 16px 0;
+      opacity: 0;
+      pointer-events: none;
+      border-left: 0;
+    }
+
+    /* بطاقة شعار مدار الأصلي */
+    .madar-logo-card {
+      background: #0b1324;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+    .madar-logo-card img {
+      max-width: 155px;
+      max-height: 64px;
+      object-fit: contain;
+      display: block;
+    }
+    .madar-logo-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .madar-logo-fallback .ar-name { font-size: 26px; font-weight: 900; color: var(--gold-light); }
+    .madar-logo-fallback .en-name { font-family: 'Times New Roman', serif; font-size: 12px; letter-spacing: 4px; color: var(--gold); }
+
+    .admin-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .admin-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      transition: 0.16s;
+    }
+    .admin-nav a:hover {
+      background: rgba(200, 162, 86, 0.16);
+      color: var(--gold-light);
+    }
+    .admin-nav a.active {
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .sidebar-section-label {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin: 12px 10px 4px;
+      font-weight: 800;
+    }
+
+    .btn-logout-side {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-logout-side:hover {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+
+    /* ================= المنطقة الرئيسية ================= */
+    .main-viewport {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: var(--gold-light);
+      height: 66px;
+      min-height: 66px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.16s;
+    }
+    .hamburger-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .manager-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      padding: 5px 14px 5px 6px;
+      border-radius: 999px;
+    }
+    .manager-pill .info strong { display: block; font-size: 13.5px; color: #fff; }
+    .manager-pill .info small { display: block; font-size: 11px; color: #4ade80; }
+    .manager-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      color: var(--navy);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .content-container {
+      padding: 22px 28px 36px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* ================= شريط العنوان العلوي ================= */
+    .page-header-bar {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.03);
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: var(--gold-dark);
+    }
+    .title-group h1 { font-size: 23px; font-weight: 900; color: var(--navy); }
+    .title-group p { font-size: 13px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+      border: 1px solid var(--gold-dark);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .btn-gold:hover { background: #d6b164; }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .btn-navy:hover { background: var(--navy-mid); }
+
+    /* ================= بطاقات إحصائيات المنتجات الأربع ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(14, 23, 42, 0.03);
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .kpi-card:hover {
+      border-color: var(--gold-dark);
+      transform: translateY(-2px);
+    }
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+    .kpi-info { text-align: center; flex: 1; }
+    .kpi-info .label { font-size: 13.5px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .kpi-info .value { font-size: 26px; font-weight: 900; color: var(--navy); line-height: 1.2; }
+    .kpi-info .sub-hint { font-size: 11.5px; color: var(--gold-dark); font-weight: 700; margin-top: 3px; display: block; }
+
+    /* ================= شريط البحث والفلترة الذكية ================= */
+    .filter-toolbar {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr 210px 210px;
+      gap: 12px;
+      margin-bottom: 22px;
+      align-items: center;
+    }
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input-wrap span {
+      position: absolute;
+      right: 14px;
+      color: var(--gold-dark);
+      font-size: 16px;
+    }
+    .filter-toolbar input, .filter-toolbar select {
+      width: 100%;
+      height: 42px;
+      border: 1.5px solid #e5dec9;
+      border-radius: 10px;
+      background: var(--card);
+      font: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+    .filter-toolbar input { padding: 0 40px 0 14px; }
+    .filter-toolbar select { padding: 0 12px; font-weight: 700; }
+    .filter-toolbar input:focus, .filter-toolbar select:focus { border-color: var(--gold-dark); }
+
+    /* ================= شبكة بطاقات المنتجات (عرض الصور كاملة بوضوح) ================= */
+    .products-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 20px;
+    }
+    .product-admin-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(14, 23, 42, 0.04);
+      transition: 0.2s ease;
+    }
+    .product-admin-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(14, 23, 42, 0.08);
+    }
+
+    .prod-full-media {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1ece1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .prod-full-media img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .status-pill-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 2;
+    }
+    .status-published { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
+    .status-draft { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+
+    .stock-level-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      z-index: 2;
+    }
+    .stock-low { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+    .stock-med { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+    .stock-high { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+
+    .prod-card-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .prod-cat {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-dark);
+      margin-bottom: 4px;
+    }
+    .prod-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .prod-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .prod-meta-table {
+      border-top: 1px dashed #e5dec9;
+      padding-top: 10px;
+      margin-top: auto;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .meta-row span { color: var(--muted); font-weight: 700; }
+    .meta-row strong { color: var(--navy); font-weight: 900; }
+    .price-formatted {
+      font-size: 16.5px;
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .prod-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-card-edit {
+      padding: 9px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-card-edit:hover { background: var(--navy-mid); }
+    .btn-card-delete {
+      padding: 9px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: var(--red);
+      border: 1px solid #fecaca;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-card-delete:hover { background: #fee2e2; }
+
+    /* ================= نافذة تعديل المنتج والمسودات والسعر بفاصلة ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(14, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .edit-modal-card {
+      width: min(540px, 100%);
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .edit-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .edit-modal-head h2 { font-size: 20px; font-weight: 900; color: var(--navy); }
+    .close-modal-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { display: grid; gap: 5px; margin-bottom: 12px; }
+    .form-field label { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #dfd0b3;
+      border-radius: 10px;
+      background: var(--white);
+      font: inherit;
+      font-size: 14px;
+      color: var(--navy);
+      outline: none;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--gold-dark); }
+
+    .admin-footer {
+      margin-top: auto;
+      background: var(--navy-dark);
+      color: var(--gold);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .filter-toolbar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-sidebar { position: fixed; inset: 0 0 0 auto; width: 265px; z-index: 200; }
+      .admin-shell.sidebar-collapsed .admin-sidebar { transform: translateX(105%); opacity: 1; }
+      .kpi-grid, .form-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-shell" id="adminShell">
+    <!-- ================= 1. الشريط الجانبي الموحد بالشعار الأصلي ================= -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="dashboard.html" class="madar-logo-card">
+        <img src="../assets/icons/icon madar.png" alt="شعار مدار MADAR" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+        <div class="madar-logo-fallback" id="logoFallback">
+          <span class="ar-name">مدار ✦</span>
+          <span class="en-name">MADAR</span>
+        </div>
+      </a>
+
+      <nav class="admin-nav">
+        <a href="dashboard.html"><span>⌂</span> لوحة التحكم</a>
+        <a class="active" href="products.html"><span>▣</span> المنتجات</a>
+        <a href="add-product.html"><span>＋</span> إضافة منتج</a>
+        <a href="storefront-manager.html"><span>✦</span> إدارة الواجهة والأقسام</a>
+        <a href="orders.html"><span>🛒</span> الطلبات</a>
+        <a href="customers.html"><span>♟</span> العملاء</a>
+        <a href="categories.html"><span>▦</span> الأقسام</a>
+        <a href="discounts.html"><span>◆</span> الخصومات</a>
+        <a href="ads.html"><span>◀</span> الإعلانات</a>
+        <a href="reports.html"><span>▥</span> التقارير والمبيعات</a>
+
+        <div class="sidebar-section-label">المتجر</div>
+        <a href="dashboard.html#store-health-panel"><span>●</span> حالة المتجر</a>
+        <a href="settings.html"><span>⚙</span> إعدادات المتجر</a>
+        <a href="profile.html"><span>👤</span> حساب المدير</a>
+        <a href="../index.html"><span>↗</span> الصفحة الرئيسية للمتجر</a>
+      </nav>
+
+      <button type="button" class="btn-logout-side" onclick="adminLogout()">↪ تسجيل الخروج</button>
+    </aside>
+
+    <!-- ================= 2. المحتوى الرئيسي ================= -->
+    <div class="main-viewport">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button type="button" class="hamburger-btn" id="toggleSidebarBtn" title="طي / فتح القائمة الجانبية" aria-label="القائمة">☰</button>
+          <div class="manager-pill">
+            <div class="manager-avatar">م</div>
+            <div class="info">
+              <strong>مدير المتجر</strong>
+              <small>● مدير النظام</small>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--gold-light); font-weight:700;" id="liveClockDisplay"></div>
+      </header>
+
+      <main class="content-container">
+        <!-- شريط العنوان والأزرار -->
+        <section class="page-header-bar">
+          <div class="title-group">
+            <div class="title-icon-box">▣</div>
+            <div>
+              <h1>المنتجات</h1>
+              <p>لوحة التحكم &bull; إدارة جميع منتجات المتجر والمسودات والمخزون</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button type="button" class="btn-navy" onclick="loadProducts()">↻ تحديث</button>
+            <a href="add-product.html" class="btn-gold">＋ إضافة منتج</a>
+          </div>
+        </section>
+
+        <!-- البطاقات الأربع لإحصائيات المنتجات -->
+        <section class="kpi-grid">
+          <article class="kpi-card" onclick="quickFilterStatus('all')">
+            <div class="kpi-info">
+              <div class="label">إجمالي المنتجات</div>
+              <div class="value" id="statTotalProducts">0</div>
+              <span class="sub-hint">عرض الكل</span>
+            </div>
+            <div class="kpi-icon">📦</div>
+          </article>
+
+          <article class="kpi-card" onclick="quickFilterStatus('published')">
+            <div class="kpi-info">
+              <div class="label">المنتجات المنشورة</div>
+              <div class="value" id="statPublishedProducts">0</div>
+              <span class="sub-hint">ظاهرة للعملاء</span>
+            </div>
+            <div class="kpi-icon">✅</div>
+          </article>
+
+          <article class="kpi-card" onclick="quickFilterStatus('draft')">
+            <div class="kpi-info">
+              <div class="label">المسودات</div>
+              <div class="value" id="statDraftProducts">0</div>
+              <span class="sub-hint">نسخ أولية قيد المراجعة</span>
+            </div>
+            <div class="kpi-icon">📝</div>
+          </article>
+
+          <article class="kpi-card" onclick="quickFilterStatus('low_stock')">
+            <div class="kpi-info">
+              <div class="label">مخزون منخفض / نافد</div>
+              <div class="value" id="statLowStockProducts" style="color:var(--red);">0</div>
+              <span class="sub-hint">الكمية 10 أو أقل</span>
+            </div>
+            <div class="kpi-icon">⚠️</div>
+          </article>
+        </section>
+
+        <!-- شريط البحث والفلترة -->
+        <section class="filter-toolbar">
+          <div class="search-input-wrap">
+            <span>🔍</span>
+            <input type="search" id="searchProductsInput" placeholder="ابحث باسم المنتج أو الوصف (مثلاً: ايفون)...">
+          </div>
+
+          <select id="filterCategorySelect">
+            <option value="all">جميع الأقسام</option>
+          </select>
+
+          <select id="filterStatusSelect">
+            <option value="all">جميع الحالات</option>
+            <option value="published">منشور</option>
+            <option value="draft">مسودة</option>
+            <option value="low_stock">مخزون منخفض / نافد (≤ 10)</option>
+          </select>
+        </section>
+
+        <!-- شبكة بطاقات المنتجات -->
+        <section class="products-cards-grid" id="productsCardsGrid">
+          <div style="grid-column:1/-1; text-align:center; padding:50px; color:var(--muted); font-weight:800;">
+            جارٍ تحميل المنتجات...
+          </div>
+        </section>
+      </main>
+
+      <footer class="admin-footer">
+        <span>MADAR © 2026</span>
+        <span>مع مدار.. تسوق أذكى</span>
+        <span>دعم فني آمن وموثوق</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل المنتج / حفظ كمسودة / تنسيق السعر بفاصلة تلقائية -->
+  <div class="modal-backdrop" id="editProductModal">
+    <div class="edit-modal-card">
+      <div class="edit-modal-head">
+        <h2>تعديل بيانات المنتج</h2>
+        <button type="button" class="close-modal-x" onclick="closeEditModal()">✕</button>
+      </div>
+
+      <form id="editProductForm">
+        <input type="hidden" id="editProdId">
+
+        <div class="form-field">
+          <label for="editProdName">اسم المنتج *</label>
+          <input type="text" id="editProdName" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="editProdCategory">القسم</label>
+            <input type="text" id="editProdCategory" placeholder="مثلاً: الهواتف الذكية">
+          </div>
+          <div class="form-field">
+            <label for="editProdStatus">حالة المنتج</label>
+            <select id="editProdStatus">
+              <option value="published">منشور في المتجر</option>
+              <option value="draft">مسودة (نسخة أولية غير منشورة)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="editProdPriceDisplay">السعر (ريال) — يضاف الفاصلة تلقائياً *</label>
+            <input type="text" id="editProdPriceDisplay" inputmode="decimal" placeholder="مثال: 9,999" required>
+          </div>
+          <div class="form-field">
+            <label for="editProdStock">الكمية المتاحة في المخزون *</label>
+            <input type="number" id="editProdStock" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="editProdImage">رابط أو مسار صورة المنتج</label>
+          <input type="text" id="editProdImage" dir="ltr">
+        </div>
+
+        <div class="form-field">
+          <label for="editProdDesc">وصف وتفاصيل المنتج</label>
+          <textarea id="editProdDesc" rows="3"></textarea>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+          <button type="submit" class="btn-gold" style="justify-content:center;">حفظ التعديلات ✓</button>
+          <button type="button" class="btn-navy" style="justify-content:center;" onclick="saveAsDraftNow()">📝 حفظ كمسودة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // 1. تفعيل زر الثلاث خطوط (☰) لطي وفتح الشريط الجانبي
+    const adminShell = document.getElementById("adminShell");
+    const toggleBtn = document.getElementById("toggleSidebarBtn");
+    if (localStorage.getItem("madar_sidebar_collapsed") === "1") {
+      adminShell.classList.add("sidebar-collapsed");
+    }
+    toggleBtn.addEventListener("click", () => {
+      adminShell.classList.toggle("sidebar-collapsed");
+      localStorage.setItem(
+        "madar_sidebar_collapsed",
+        adminShell.classList.contains("sidebar-collapsed") ? "1" : "0"
+      );
+    });
+
+    document.getElementById("liveClockDisplay").textContent = new Date().toLocaleDateString("ar-SA", {
+      weekday: "long",
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+
+    let allProducts = [];
+
+    function formatCurrencyWithCommas(val) {
+      const num = Number(String(val).replace(/,/g, "")) || 0;
+      return num.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    const priceInputEl = document.getElementById("editProdPriceDisplay");
+    priceInputEl.addEventListener("input", (e) => {
+      const rawDigits = e.target.value.replace(/[^\d.]/g, "");
+      if (!rawDigits) {
+        e.target.value = "";
+        return;
+      }
+      const parts = rawDigits.split(".");
+      parts[0] = Number(parts[0]).toLocaleString("en-US");
+      e.target.value = parts.length > 1 ? `${parts[0]}.${parts[1].slice(0, 2)}` : parts[0];
+    });
+
+    function getStockClassification(stockQty) {
+      const qty = Number(stockQty) || 0;
+      if (qty === 0) {
+        return { isLow: true, label: "نافد من المخزون (0)", cssClass: "stock-low" };
+      }
+      if (qty <= 10) {
+        return { isLow: true, label: `مخزون منخفض (${qty})`, cssClass: "stock-low" };
+      }
+      if (qty <= 50) {
+        return { isLow: false, label: `مخزون متوسط (${qty})`, cssClass: "stock-med" };
+      }
+      return { isLow: false, label: `مخزون ممتلئ (${qty})`, cssClass: "stock-high" };
+    }
+
+    // 2. جلب المنتجات مباشرة من السيرفر بدون أي قفل يمنع العرض
+    async function loadProducts() {
+      try {
+        const res = await fetch("/api/products", { credentials: "same-origin", cache: "no-store" });
+        const data = res.ok ? await res.json() : { products: [] };
+        allProducts = Array.isArray(data.products) ? data.products : [];
+      } catch {
+        allProducts = [];
+      }
+
+      updateCategoryDropdown();
+      updateStatsCards();
+      renderProductsGrid();
+    }
+
+    function updateCategoryDropdown() {
+      const select = document.getElementById("filterCategorySelect");
+      const currentVal = select.value;
+      const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+      select.innerHTML = `<option value="all">جميع الأقسام</option>` +
+        categories.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+      if (categories.includes(currentVal)) select.value = currentVal;
+    }
+
+    function updateStatsCards() {
+      const total = allProducts.length;
+      const drafts = allProducts.filter(p => p.status === "draft").length;
+      const published = total - drafts;
+      const lowStock = allProducts.filter(p => (Number(p.stock ?? p.quantity ?? 0)) <= 10).length;
+
+      document.getElementById("statTotalProducts").textContent = total.toLocaleString("en-US");
+      document.getElementById("statPublishedProducts").textContent = published.toLocaleString("en-US");
+      document.getElementById("statDraftProducts").textContent = drafts.toLocaleString("en-US");
+      document.getElementById("statLowStockProducts").textContent = lowStock.toLocaleString("en-US");
+    }
+
+    function quickFilterStatus(statusVal) {
+      document.getElementById("filterStatusSelect").value = statusVal;
+      renderProductsGrid();
+    }
+
+    function renderProductsGrid() {
+      const grid = document.getElementById("productsCardsGrid");
+      const query = document.getElementById("searchProductsInput").value.trim().toLowerCase();
+      const catFilter = document.getElementById("filterCategorySelect").value;
+      const statusFilter = document.getElementById("filterStatusSelect").value;
+
+      const filtered = allProducts.filter(p => {
+        const name = String(p.name || "").toLowerCase();
+        const desc = String(p.description || "").toLowerCase();
+        const cat = String(p.category || "");
+        const status = p.status === "draft" ? "draft" : "published";
+        const stockQty = Number(p.stock ?? p.quantity ?? 0);
+
+        const matchesQuery = !query || name.includes(query) || desc.includes(query) || cat.toLowerCase().includes(query);
+        const matchesCat = catFilter === "all" || cat === catFilter;
+        const matchesStatus =
+          statusFilter === "all" ||
+          (statusFilter === "published" && status === "published") ||
+          (statusFilter === "draft" && status === "draft") ||
+          (statusFilter === "low_stock" && stockQty <= 10);
+
+        return matchesQuery && matchesCat && matchesStatus;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; background:var(--card); border:1.5px dashed var(--gold); border-radius:16px; padding:48px 20px; text-align:center;">
+            <h3 style="font-size:20px; font-weight:900; color:var(--navy); margin-bottom:6px;">لا توجد منتجات حالياً</h3>
+            <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">اضغط على «＋ إضافة منتج» لإضافة أول منتج في متجرك.</p>
+            <a href="add-product.html" class="btn-gold">＋ إضافة منتج جديد</a>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isDraft = p.status === "draft";
+        const stockQty = Number(p.stock ?? p.quantity ?? 0);
+        const stockInfo = getStockClassification(stockQty);
+        const formattedPrice = formatCurrencyWithCommas(p.price);
+        const imgUrl = p.image || "../assets/images/hero-electronics.jpg";
+
+        return `
+          <article class="product-admin-card">
+            <div class="prod-full-media">
+              <span class="status-pill-badge ${isDraft ? "status-draft" : "status-published"}">
+                ${isDraft ? "مسودة" : "منشور"}
+              </span>
+              <span class="stock-level-badge ${stockInfo.cssClass}">
+                ${stockInfo.label}
+              </span>
+              <img src="${imgUrl}" alt="${p.name}">
+            </div>
+
+            <div class="prod-card-body">
+              <span class="prod-cat">${p.category || "عام"}</span>
+              <h3 class="prod-title">${p.name}</h3>
+              <p class="prod-desc">${p.description || "منتج أصلي عالي الجودة متوفر في متجر مدار."}</p>
+
+              <div class="prod-meta-table">
+                <div class="meta-row">
+                  <span>السعر</span>
+                  <strong class="price-formatted">${formattedPrice} ر.س</strong>
+                </div>
+                <div class="meta-row">
+                  <span>الكمية المتاحة</span>
+                  <strong style="color:${stockInfo.isLow ? "var(--red)" : "var(--navy)"};">${stockQty.toLocaleString("en-US")} قطعة</strong>
+                </div>
+              </div>
+
+              <div class="prod-actions-row">
+                <button type="button" class="btn-card-edit" onclick="openEditModal('${p.id}')">تعديل</button>
+                <button type="button" class="btn-card-delete" onclick="deleteProduct('${p.id}', '${String(p.name).replace(/'/g, "")}')">حذف</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("searchProductsInput").addEventListener("input", renderProductsGrid);
+    document.getElementById("filterCategorySelect").addEventListener("change", renderProductsGrid);
+    document.getElementById("filterStatusSelect").addEventListener("change", renderProductsGrid);
+
+    function openEditModal(id) {
+      const prod = allProducts.find(p => String(p.id) === String(id));
+      if (!prod) return;
+
+      document.getElementById("editProdId").value = prod.id;
+      document.getElementById("editProdName").value = prod.name || "";
+      document.getElementById("editProdCategory").value = prod.category || "";
+      document.getElementById("editProdStatus").value = prod.status === "draft" ? "draft" : "published";
+      document.getElementById("editProdPriceDisplay").value = (Number(prod.price) || 0).toLocaleString("en-US");
+      document.getElementById("editProdStock").value = Number(prod.stock ?? prod.quantity ?? 0);
+      document.getElementById("editProdImage").value = prod.image || "";
+      document.getElementById("editProdDesc").value = prod.description || "";
+
+      document.getElementById("editProductModal").classList.add("open");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editProductModal").classList.remove("open");
+    }
+
+    async function submitProductUpdate(forceStatus = null) {
+      const id = document.getElementById("editProdId").value;
+      const numericPrice = Number(document.getElementById("editProdPriceDisplay").value.replace(/,/g, "")) || 0;
+      const payload = {
+        name: document.getElementById("editProdName").value.trim(),
+        category: document.getElementById("editProdCategory").value.trim(),
+        status: forceStatus || document.getElementById("editProdStatus").value,
+        price: numericPrice,
+        stock: Number(document.getElementById("editProdStock").value) || 0,
+        quantity: Number(document.getElementById("editProdStock").value) || 0,
+        image: document.getElementById("editProdImage").value.trim(),
+        description: document.getElementById("editProdDesc").value.trim()
+      };
+
+      try {
+        await fetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+
+      await loadProducts();
+      closeEditModal();
+    }
+
+    document.getElementById("editProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitProductUpdate();
+    });
+
+    function saveAsDraftNow() {
+      submitProductUpdate("draft");
+    }
+
+    async function deleteProduct(id, name) {
+      if (!confirm(`هل أنت متأكد من حذف المنتج «${name}» نهائياً؟`)) return;
+      try {
+        await fetch(`/api/admin/products/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          credentials: "same-origin"
+        });
+      } catch {}
+      await loadProducts();
+    }
+
+    function adminLogout() {
+      fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+      window.location.href = "../auth/login.html";
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

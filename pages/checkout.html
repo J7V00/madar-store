@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إتمام الطلب | مَدار</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="../index.html">مَدار</a><a href="cart.html">العودة للسلة</a></header>
+  <main class="page-content checkout-content">
+    <p class="eyebrow">خطوة أخيرة</p>
+    <h1>إتمام الطلب</h1>
+    <p>أكمل بيانات التواصل والتوصيل لإرسال طلبك.</p>
+    <form class="checkout-form" data-checkout-form>
+      <label for="name">الاسم الكامل<input id="name" name="name" autocomplete="name" minlength="2" required></label>
+      <label for="email">البريد الإلكتروني<input id="email" name="email" type="email" autocomplete="email" required></label>
+      <label for="phone">رقم الجوال<input id="phone" name="phone" type="tel" autocomplete="tel" minlength="7" required></label>
+      <label for="city">المدينة<input id="city" name="city" autocomplete="address-level2" minlength="2" required></label>
+      <label for="neighborhood">الحي<input id="neighborhood" name="neighborhood" minlength="2" required></label>
+      <label class="checkout-wide" for="address">العنوان التفصيلي<textarea id="address" name="address" autocomplete="street-address" minlength="5" required></textarea></label>
+      <div class="checkout-wide checkout-location">
+        <div><strong>موقع التوصيل</strong><p data-location-status>يمكنك مشاركة موقعك الحالي اختيارياً.</p></div>
+        <button type="button" class="button button-secondary" data-get-location>تحديد موقعي</button>
+        <input type="hidden" name="latitude">
+        <input type="hidden" name="longitude">
+      </div>
+      <label class="checkout-wide" for="note">ملاحظات للتوصيل<textarea id="note" name="note" rows="2"></textarea></label>
+      <p class="status-message checkout-wide" data-checkout-status role="status" aria-live="polite" hidden></p>
+      <button class="button checkout-wide" type="submit" data-checkout-submit>تأكيد الطلب</button>
+    </form>
+  </main>
+  <footer class="site-footer">© مَدار — جميع الحقوق محفوظة</footer>
+  <script src="../js/cart-widget.js"></script>
+  <script src="../js/checkout.js"></script>
+</body>
+</html>

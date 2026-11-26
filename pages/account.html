@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حساب العميل | مدار</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">مَدار</a>
+    <a href="../index.html">العودة إلى المتجر</a>
+  </header>
+  <main class="page-content customer-account-page">
+    <p class="eyebrow">مساحتك الخاصة في مَدار</p>
+    <h1>حساب العميل</h1>
+    <p>إدارة بياناتك وطلباتك وعناوينك من مكان واحد.</p>
+
+    <nav class="customer-account-grid" aria-label="قائمة حساب العميل">
+      <a class="customer-account-card" href="#profile"><span>♙</span><strong>ملفي الشخصي</strong><small>بيانات حسابك</small></a>
+      <a class="customer-account-card" href="#orders"><span>▤</span><strong>طلباتي</strong><small>مراجعة مشترياتك</small></a>
+      <a class="customer-account-card" href="track-order.html"><span>⌖</span><strong>تتبع الطلب</strong><small>معرفة حالة الشحنة</small></a>
+      <a class="customer-account-card" href="favorites.html"><span>♡</span><strong>المنتجات المفضلة</strong><small>قائمتك المحفوظة</small></a>
+      <a class="customer-account-card" href="#addresses"><span>⌂</span><strong>عناويني</strong><small>عناوين التوصيل</small></a>
+      <a class="customer-account-card" href="#notifications"><span>♧</span><strong>الإشعارات</strong><small>تحديثات حسابك</small></a>
+      <a class="customer-account-card" href="#password"><span>⚿</span><strong>تغيير كلمة المرور</strong><small>الحفاظ على أمان حسابك</small></a>
+    </nav>
+
+    <section class="customer-account-section" id="profile">
+      <h2>ملفي الشخصي</h2>
+      <p>ستظهر بيانات الملف الشخصي بعد ربط الحساب بخدمة آمنة.</p>
+    </section>
+    <section class="customer-account-section" id="orders">
+      <h2>طلباتي</h2>
+      <div data-customer-orders><p>جارٍ تحميل الطلبات...</p></div>
+      <a href="track-order.html">الانتقال إلى تتبع الطلب</a>
+    </section>
+    <section class="customer-account-section" id="addresses">
+      <h2>عناويني</h2>
+      <p>لم تتم إضافة عناوين توصيل بعد.</p>
+    </section>
+    <section class="customer-account-section" id="notifications">
+      <h2>الإشعارات</h2>
+      <p>لا توجد إشعارات جديدة.</p>
+    </section>
+    <section class="customer-account-section" id="password">
+      <h2>تغيير كلمة المرور</h2>
+      <p>إدارة كلمات المرور تتطلب تفعيل خدمة الحسابات الآمنة.</p>
+    </section>
+
+    <section class="customer-account-section" id="logout-section">
+      <h2>تسجيل الخروج</h2>
+      <p>الخروج من حسابك الحالي في متجر مَدار.</p>
+      <button class="button" type="button" data-account-logout>تسجيل الخروج</button>
+    </section>
+
+    <p class="status-message auth-status" data-auth-status role="status" aria-live="polite" hidden></p>
+  </main>
+
+  <div data-logout-modal hidden style="position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:center;justify-content:center;padding:1rem;z-index:9999;">
+    <div style="background:#fff;color:#111;border-radius:14px;max-width:400px;width:100%;padding:1.5rem;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.25);">
+      <h3 style="margin:0 0 0.75rem;">تأكيد تسجيل الخروج</h3>
+      <p style="margin:0 0 1.25rem;">هل أنت متأكد أنك تريد أن تسجل خروج؟</p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;">
+        <button class="button" type="button" data-logout-cancel style="background:#e5e7eb;color:#111;">إلغاء</button>
+        <button class="button" type="button" data-logout-confirm>تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">© مدار — جميع الحقوق محفوظة</footer>
+  <script src="../js/cart-widget.js"></script>
+  <script src="../js/account.js"></script>
+</body>
+</html>

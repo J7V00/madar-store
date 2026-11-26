@@ -1,0 +1,421 @@
+
+"use strict";
+
+require("dotenv").config();
+
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const Database = require("better-sqlite3");
+const express = require("express");
+const nodemailer = require("nodemailer");
+
+const ROOT = __dirname;
+const DEFAULT_ADMIN_EMAIL = "amjdbilalsalah0@gmail.com";
+const SESSION_COOKIE = "madar_session";
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const PASSWORD_MIN_LENGTH = 12;
+
+function normalizeEmail(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function createPasswordHash(password) {
+  const salt = crypto.randomBytes(16);
+  const derivedKey = crypto.scryptSync(password, salt, 64);
+  return `scrypt$16384$8$1$${salt.toString("base64")}$${derivedKey.toString("base64")}`;
+}
+
+function verifyPassword(password, encodedHash) {
+  if (typeof encodedHash !== "string") return false;
+  const [algorithm, n, r, p, saltValue, hashValue] = encodedHash.split("$");
+  if (algorithm !== "scrypt" || !saltValue || !hashValue) return false;
+
+  try {
+    const expected = Buffer.from(hashValue, "base64");
+    const actual = crypto.scryptSync(password, Buffer.from(saltValue, "base64"), expected.length, {
+      N: Number(n),
+      r: Number(r),
+      p: Number(p)
+    });
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  } catch {
+    return false;
+  }
+}
+
+function createApp(options = {}) {
+  const databasePath = options.databasePath || process.env.MADAR_DATABASE_PATH || path.join(ROOT, "data", "madar.sqlite");
+  const adminEmail = normalizeEmail(options.adminEmail || process.env.MADAR_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL);
+  const adminPassword = options.adminPassword ?? process.env.MADAR_ADMIN_PASSWORD;
+  const googleClientId = options.googleClientId || process.env.GOOGLE_CLIENT_ID || "";
+  const googleClientSecret = options.googleClientSecret || process.env.GOOGLE_CLIENT_SECRET || "";
+  const googleRedirectUri = options.googleRedirectUri || process.env.GOOGLE_REDIRECT_URI || "";
+  const fetchExternal = options.fetch || globalThis.fetch;
+
+  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+  const database = new Database(databasePath);
+  database.pragma("journal_mode = WAL");
+  database.pragma("foreign_keys = ON");
+
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS users(
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    name TEXT NOT NULL DEFAULT '',
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL CHECK(role IN('admin', 'customer')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS one_admin_only
+      ON users(role) WHERE role = 'admin';
+
+    CREATE TABLE IF NOT EXISTS sessions(
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  );
+
+    CREATE INDEX IF NOT EXISTS sessions_expiry
+      ON sessions(expires_at);
+
+    CREATE TABLE IF NOT EXISTS products(
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    price REAL NOT NULL CHECK(price >= 0),
+    description TEXT NOT NULL DEFAULT '',
+    image TEXT NOT NULL DEFAULT '',
+    quantity INTEGER NOT NULL DEFAULT 0 CHECK(quantity >= 0),
+    published INTEGER NOT NULL DEFAULT 0 CHECK(published IN(0, 1)),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+    CREATE INDEX IF NOT EXISTS products_published
+      ON products(published, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS orders(
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    customer_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    city TEXT NOT NULL,
+    neighborhood TEXT NOT NULL,
+    address TEXT NOT NULL,
+    latitude REAL,
+    longitude REAL,
+    note TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'طلب جديد',
+    subtotal REAL NOT NULL,
+    shipping REAL NOT NULL,
+    total REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+    CREATE TABLE IF NOT EXISTS order_items(
+    id INTEGER PRIMARY KEY,
+    order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+    product_name TEXT NOT NULL,
+    image TEXT NOT NULL DEFAULT '',
+    quantity INTEGER NOT NULL CHECK(quantity > 0),
+    unit_price REAL NOT NULL,
+    line_total REAL NOT NULL
+  );
+
+    CREATE INDEX IF NOT EXISTS orders_user
+      ON orders(user_id, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS password_resets(
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  );
+
+    CREATE TABLE IF NOT EXISTS google_oauth_states(
+    state_hash TEXT PRIMARY KEY,
+    code_verifier TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+
+    CREATE TABLE IF NOT EXISTS pending_email_verifications(
+    email TEXT PRIMARY KEY COLLATE NOCASE,
+    name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0
+        CHECK(attempts BETWEEN 0 AND 5),
+    sent_at INTEGER NOT NULL,
+    window_started_at INTEGER NOT NULL,
+    send_count INTEGER NOT NULL DEFAULT 1
+        CHECK(send_count BETWEEN 1 AND 6)
+  );
+
+    CREATE INDEX IF NOT EXISTS pending_email_verifications_expiry
+      ON pending_email_verifications(expires_at);
+
+    CREATE TABLE IF NOT EXISTS user_activity(
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+    event_type TEXT NOT NULL
+        CHECK(event_type IN('login', 'logout')),
+    occurred_at INTEGER NOT NULL
+  );
+
+    CREATE INDEX IF NOT EXISTS user_activity_recent
+      ON user_activity(user_id, occurred_at DESC);
+  `);
+
+  const existingAdmin = database.prepare("SELECT id, role FROM users WHERE email = ?").get(adminEmail);
+  if (existingAdmin && existingAdmin.role !== "admin") {
+    database.close();
+    throw new Error("Configured manager email is already registered as a customer; resolve the account in the database before startup.");
+  }
+  if (!existingAdmin) {
+    if (typeof adminPassword !== "string" || adminPassword.length < PASSWORD_MIN_LENGTH) {
+      database.close();
+      throw new Error(`Set MADAR_ADMIN_PASSWORD to a private password of at least ${PASSWORD_MIN_LENGTH} characters before first startup.`);
+    }
+
+    try {
+      database.prepare(
+        "INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'admin')"
+      ).run(adminEmail, "أمجد بلال صلاح", createPasswordHash(adminPassword));
+    } catch (error) {
+      database.close();
+      throw error;
+    }
+  }
+
+  const userColumns = database.prepare("PRAGMA table_info(users)").all();
+  if (!userColumns.some(column => column.name === "email_verified")) {
+    database.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0 CHECK(email_verified IN (0, 1))");
+  }
+
+  database.prepare(
+    "UPDATE users SET email_verified = 1 WHERE email = ? AND role = 'admin'"
+  ).run(adminEmail);
+
+  const accountColumns = database.prepare("PRAGMA table_info(users)").all();
+  if (!accountColumns.some(column => column.name === "account_status")) {
+    database.exec("ALTER TABLE users ADD COLUMN account_status TEXT NOT NULL DEFAULT 'active' CHECK(account_status IN ('active', 'deletion_pending', 'deleted'))");
+  }
+  if (!accountColumns.some(column => column.name === "deletion_requested_at")) {
+    database.exec("ALTER TABLE users ADD COLUMN deletion_requested_at INTEGER");
+  }
+  if (!accountColumns.some(column => column.name === "deletion_scheduled_at")) {
+    database.exec("ALTER TABLE users ADD COLUMN deletion_scheduled_at INTEGER");
+  }
+
+  const verificationColumns = database
+    .prepare("PRAGMA table_info(pending_email_verifications)")
+    .all();
+
+  if (!verificationColumns.some(column => column.name === "challenge_hash")) {
+    database.exec(
+      "ALTER TABLE pending_email_verifications ADD COLUMN challenge_hash TEXT"
+    );
+  }
+
+  database.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS pending_email_verifications_challenge
+    ON pending_email_verifications(challenge_hash)
+    WHERE challenge_hash IS NOT NULL
+  `);
+
+  const app = express();
+  const mailTransport = process.env.SMTP_HOST && process.env.SMTP_FROM
+    ? nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === "true",
+      auth: process.env.SMTP_USER
+        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
+        : undefined
+    })
+    : null;
+  const dummyPasswordHash = createPasswordHash(crypto.randomBytes(32).toString("hex"));
+  app.disable("x-powered-by");
+  app.use((request, response, next) => {
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Referrer-Policy", "same-origin");
+    next();
+  });
+  app.use(express.json({ limit: "9mb" }));
+
+  const requestWindows = new Map();
+  function isRateLimited(request, key, limit) {
+    const now = Date.now();
+    const address = request.ip || request.socket.remoteAddress || "unknown";
+    const bucketKey = `${key}:${address} `;
+    const current = requestWindows.get(bucketKey);
+    if (!current || now >= current.resetAt) {
+      requestWindows.set(bucketKey, { count: 1, resetAt: now + 15 * 60 * 1000 });
+      for (const [storedKey, bucket] of requestWindows) {
+        if (now >= bucket.resetAt) requestWindows.delete(storedKey);
+      }
+      return false;
+    }
+    current.count += 1;
+    return current.count > limit;
+  }
+
+  function rejectCrossOrigin(request, response, next) {
+    const origin = request.get("origin");
+    if (origin && origin !== `${request.protocol}://${request.get("host")}`) {
+      response.status(403).json({ error: "تم رفض الطلب." });
+      return;
+    }
+    next();
+  }
+
+  function getCurrentUser(request) {
+    const token = request.cookies?.[SESSION_COOKIE] || request.get("cookie")?.match(/(?:^|;\s*)madar_session=([^;]+)/)?.[1];
+    if (!token) return null;
+    let decodedToken;
+    try {
+      decodedToken = decodeURIComponent(token);
+    } catch {
+      return null;
+    }
+    const tokenHash = crypto.createHash("sha256").update(decodedToken).digest("hex");
+    const session = database.prepare(`
+      SELECT users.id, users.email, users.name, users.role,
+             users.email_verified, sessions.token_hash
+      FROM sessions JOIN users ON users.id = sessions.user_id
+      WHERE sessions.token_hash = ? AND sessions.expires_at > ?
+        AND (users.role = 'admin' OR users.email_verified = 1)
+    `).get(tokenHash, Date.now());
+    if (!session) return null;
+    if (session.role === "customer" && session.email_verified !== 1) return null;
+    return session;
+  }
+
+  function setSessionCookie(response, token) {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    response.setHeader(
+      "Set-Cookie",
+      `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_DURATION_MS / 1000)}${secure}`
+    );
+  }
+
+  function clearSessionCookie(response) {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    response.setHeader("Set-Cookie", `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`);
+  }
+
+  function clearGoogleStateCookie(response) {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    response.append("Set-Cookie", `madar_google_state=; HttpOnly; SameSite=Lax; Path=/auth/google/callback; Max-Age=0${secure}`);
+  }
+
+  function setEmailVerificationCookie(response, challenge) {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    response.append(
+      "Set-Cookie",
+      `madar_email_challenge=${encodeURIComponent(challenge)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${secure}`
+    );
+  }
+
+  function clearEmailVerificationCookie(response) {
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    response.append(
+      "Set-Cookie",
+      `madar_email_challenge=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`
+    );
+  }
+
+  function getEmailVerificationChallenge(request) {
+    const value = request.get("cookie")?.match(
+      /(?:^|;\s*)madar_email_challenge=([^;]+)/
+    )?.[1];
+
+    if (!value) return "";
+
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return "";
+    }
+  }
+
+  async function sendEmailVerification(email, name, passwordHash) {
+    if (!mailTransport) {
+      throw new Error("إرسال رموز التحقق غير مفعّل. تحقق من إعدادات البريد.");
+    }
+
+    const now = Date.now();
+    const existing = database.prepare(
+      "SELECT window_started_at, send_count FROM pending_email_verifications WHERE email = ?"
+    ).get(email);
+
+    const withinWindow = existing &&
+      now - existing.window_started_at < 15 * 60 * 1000;
+
+    if (withinWindow && existing.send_count >= 6) {
+      throw new Error("وصلت إلى الحد الأقصى لإرسال الرموز. حاول بعد 15 دقيقة.");
+    }
+
+    const sendCount = withinWindow ? existing.send_count + 1 : 1;
+    const windowStartedAt = withinWindow ? existing.window_started_at : now;
+
+    const challenge = crypto.randomBytes(32).toString("base64url");
+    const challengeHash = crypto.createHash("sha256")
+      .update(challenge).digest("hex");
+
+    const code = String(crypto.randomInt(100000, 1000000));
+    const codeHash = crypto.createHash("sha256")
+      .update(`${challenge}:${code}`).digest("hex");
+
+    database.prepare(`
+      INSERT INTO pending_email_verifications (
+        email, name, password_hash, code_hash, expires_at,
+        attempts, sent_at, window_started_at, send_count, challenge_hash
+      )
+      VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
+      ON CONFLICT(email) DO UPDATE SET
+        name = excluded.name,
+        password_hash = excluded.password_hash,
+        code_hash = excluded.code_hash,
+        expires_at = excluded.expires_at,
+        attempts = 0,
+        sent_at = excluded.sent_at,
+        window_started_at = excluded.window_started_at,
+        send_count = excluded.send_count,
+        challenge_hash = excluded.challenge_hash
+    `).run(
+      email,
+      name,
+      passwordHash,
+      codeHash,
+      now + 10 * 60 * 1000,
+      now,
+      windowStartedAt,
+      sendCount,
+      challengeHash
+    );
+
+    try {
+      await mailTransport.sendMail({
+        from: process.env.SMTP_FROM,
+        to: email,
+        subject: "رمز التحقق من مَدار",
+        text:
+          `مرحباً ${name || "بك"}،\n\n` +
+          `رمز التحقق الخاص بك هو: ${code}\n\n` +
+          `تنتهي صلاحية الرمز خلال 10 دقائق.`
+      });
+    } catch (error) {
+      database.prepare(
+        "DELETE FROM pending_email_verifications WHERE email = ? AND challenge_hash = ?"
+      ).run(email, challengeHash);
+      throw error;
+    }
+
+    return challenge;
+  }
+                                                                                                                                                                                                            

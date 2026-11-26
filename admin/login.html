@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تسجيل الدخول | مدار MADAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+      font-family: 'Tajawal', Tahoma, sans-serif;
+      background: #FAF8F5;
+      color: #0e172a;
+      overflow-x: hidden;
+    }
+    .viewport-split {
+      width: 100vw;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .image-pane {
+      background-image: url('../assets/images/login.png');
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+    .form-pane {
+      padding: 36px 8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #FAF8F5;
+    }
+    .form-inner { width: 100%; max-width: 450px; margin: 0 auto; }
+
+    .brand-header { text-align: center; margin-bottom: 14px; }
+    .brand-header strong {
+      font-family: 'Times New Roman', serif;
+      font-size: 32px;
+      letter-spacing: 5px;
+      color: #0e172a;
+      display: block;
+    }
+    .brand-header span { font-size: 13px; font-weight: 800; color: #9e7426; }
+
+    .welcome-heading {
+      font-size: 25px;
+      font-weight: 900;
+      color: #0e172a;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .sub-heading {
+      font-size: 13.5px;
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .field { display: grid; gap: 6px; margin-bottom: 15px; }
+    .field label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0e172a;
+    }
+    .input-container { position: relative; display: flex; align-items: center; }
+    .field input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1.5px solid #dfd0b3;
+      border-radius: 12px;
+      background: #ffffff;
+      font: inherit;
+      font-size: 14.5px;
+      color: #0e172a;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .field input:focus {
+      border-color: #c8a256;
+      box-shadow: 0 0 0 3px rgba(200, 162, 86, 0.18);
+    }
+    .toggle-password-btn {
+      position: absolute;
+      left: 12px;
+      background: none;
+      border: 0;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+    }
+    .checkbox-wrap { display: flex; align-items: center; gap: 7px; font-weight: 700; cursor: pointer; }
+    .forgot-pass { color: #9e7426; font-weight: 800; text-decoration: none; }
+
+    .btn-submit {
+      width: 100%;
+      height: 50px;
+      border: 1.5px solid #c8a256;
+      border-radius: 12px;
+      background: #0e172a;
+      color: #f4e6c8;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .btn-submit:hover { background: #192747; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .divider {
+      text-align: center;
+      margin: 16px 0;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-google {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .btn-google:hover { background: #f8fafc; border-color: #94a3b8; }
+
+    .err-box {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: none;
+      text-align: center;
+    }
+
+    .back-home-link {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #475569;
+      text-decoration: none;
+    }
+    .back-home-link:hover { color: #0e172a; text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .viewport-split { grid-template-columns: 1fr; }
+      .image-pane { min-height: 220px; position: static; order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport-split">
+    <div class="image-pane" role="img" aria-label="مدار"></div>
+
+    <section class="form-pane">
+      <div class="form-inner">
+        <div class="brand-header">
+          <strong>MADAR</strong>
+          <span>مدار ✦</span>
+        </div>
+
+        <h1 class="welcome-heading">تسجيل الدخول</h1>
+        <p class="sub-heading">أدخل بياناتك للمتابعة إلى متجر مدار أو لوحة الإدارة</p>
+
+        <div class="err-box" id="errBox"></div>
+
+        <form id="authForm" autocomplete="off">
+          <div class="field">
+            <label for="usernameInput">اسم المستخدم *</label>
+            <input type="text" id="usernameInput" name="madar_nick" autocomplete="off" placeholder="أدخل اسم المستخدم الذي سيظهر في المتجر" required>
+          </div>
+
+          <div class="field">
+            <label for="emailInput">بريدك الإلكتروني *</label>
+            <input type="email" id="emailInput" name="madar_email" autocomplete="email" dir="ltr" style="text-align:right;" placeholder="name@gmail.com" required>
+          </div>
+
+          <div class="field">
+            <label for="passwordInput">رمز البريد الإلكتروني *</label>
+            <div class="input-container">
+              <input type="password" id="passwordInput" name="madar_pass" autocomplete="new-password" placeholder="••••••••••••" required>
+              <button type="button" class="toggle-password-btn" onclick="togglePassVisibility('passwordInput')" title="إظهار / إخفاء">👁</button>
+            </div>
+          </div>
+
+          <div class="options-row">
+            <label class="checkbox-wrap"><input type="checkbox" id="rememberMe"><span>تذكر بياناتي</span></label>
+            <a href="forgot-password.html" class="forgot-pass">نسيت رمز البريد؟</a>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">الدخول إلى مدار ←</button>
+        </form>
+
+        <div class="divider">أو المتابعة السريعة</div>
+
+        <a href="/api/auth/google" class="btn-google">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>تسجيل الدخول عبر Google</span>
+        </a>
+
+        <a href="../index.html" class="back-home-link">← العودة إلى الصفحة الرئيسية للمتجر</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+
+    (function initPage() {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("error");
+      if (err) showErr(decodeURIComponent(err));
+
+      const savedEmail = localStorage.getItem("madar_remembered_email");
+      const savedUser = localStorage.getItem("madar_remembered_username");
+      if (savedEmail) {
+        document.getElementById("emailInput").value = savedEmail;
+        document.getElementById("rememberMe").checked = true;
+      }
+      if (savedUser && !savedUser.includes("@")) {
+        document.getElementById("usernameInput").value = savedUser;
+      }
+    })();
+
+    function togglePassVisibility(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function showErr(msg) {
+      const box = document.getElementById("errBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("errBox").style.display = "none";
+
+      const username = document.getElementById("usernameInput").value.trim();
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      const password = document.getElementById("passwordInput").value;
+      const btn = document.getElementById("submitBtn");
+
+      if (!username || !email || !password) {
+        showErr("يرجى تعبئة جميع الحقول: اسم المستخدم، بريدك الإلكتروني، ورمز البريد الإلكتروني.");
+        return;
+      }
+
+      if (document.getElementById("rememberMe").checked) {
+        localStorage.setItem("madar_remembered_email", email);
+        localStorage.setItem("madar_remembered_username", username);
+      } else {
+        localStorage.removeItem("madar_remembered_email");
+        localStorage.removeItem("madar_remembered_username");
+      }
+
+      btn.disabled = true;
+      btn.textContent = "جارٍ التحقق...";
+
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ username, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "بيانات الدخول غير صحيحة.");
+
+        // 1. إذا كان المدير: يدخل مباشرة إلى لوحة التحكم ويرحب به: مرحباً فيك يا مدير أمجد بلال
+        if (data.skipVerification || data.user?.role === "admin" || email === "bilal@aljalh.com") {
+          localStorage.setItem("madar_active_user", JSON.stringify({
+            name: "أمجد بلال",
+            username: "أمجد بلال",
+            email: "bilal@aljalh.com",
+            role: "admin",
+            provider: "manual"
+          }));
+          sessionStorage.setItem("madar_welcome_admin", "1");
+          window.location.href = "../admin/dashboard.html";
+          return;
+        }
+
+        // 2. إذا كان مستخدماً عادياً: ينتقل لصفحة التحقق بالبريد الإلكتروني
+        sessionStorage.setItem("madar_pending_auth", JSON.stringify({
+          provider: "manual",
+          mode: "login",
+          fullName: username,
+          username: username,
+          email: email
+        }));
+        window.location.href = "../auth/verify.html?provider=manual";
+      } catch (err) {
+        showErr(err.message === "Failed to fetch" ? "تأكد من تشغيل السيرفر عبر node server.js" : err.message);
+        btn.disabled = false;
+        btn.textContent = "الدخول إلى مدار ←";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1810 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مَدار MADAR | متجر مدار الإلكتروني</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    :root {
+      --navy: #0e172a;
+      --navy-mid: #172542;
+      --navy-dark: #090f1d;
+      --emerald: #0f5132;
+      --emerald-soft: #e9f5ef;
+      --gold: #c8a256;
+      --gold-light: #f4e6c8;
+      --gold-dark: #8c6823;
+      --cream: #faf8f3;
+      --white: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e5e0d5;
+      --border-gold: rgba(200, 162, 86, 0.42);
+      --green: #15803d;
+      --red: #b91c1c;
+      --badge-bg: #e9f5ef;
+      --badge-text: #0f5132;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: auto;
+    }
+    body {
+      font-family: 'Tajawal', Tahoma, sans-serif;
+      background: var(--cream);
+      color: var(--text-main);
+      overflow-x: hidden;
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    /* ================= 1. الشريط العلوي ================= */
+    .store-header {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      padding: 10px 3%;
+    }
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--gold-light);
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(200, 162, 86, 0.16);
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    .brand-text strong {
+      font-size: 20px;
+      font-weight: 900;
+      display: block;
+      line-height: 1.05;
+    }
+    .brand-text small {
+      font-family: 'Times New Roman', serif;
+      letter-spacing: 2.5px;
+      color: var(--gold);
+      font-size: 9.5px;
+    }
+
+    .location-trigger-btn {
+      background: var(--gold);
+      color: var(--navy);
+      border: 1px solid var(--gold-light);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .location-trigger-btn:hover { background: #d6b267; }
+
+    .search-bar-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 440px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-bar-box input {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--navy);
+      padding: 0 12px 0 36px;
+      font: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-bar-box input:focus { border-color: var(--gold); }
+    .search-bar-box span {
+      position: absolute;
+      left: 11px;
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    .header-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hdr-mini-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-light);
+      border: 1px solid rgba(200, 162, 86, 0.35);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .hdr-mini-btn:hover { background: rgba(200, 162, 86, 0.18); }
+    .btn-header-auth {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: var(--navy);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .account-menu-btn {
+      display: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--emerald);
+      color: #ffffff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cart-count-badge {
+      background: var(--gold);
+      color: var(--navy);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* ================= 2. شريط الأقسام المتنوعة ================= */
+    .sub-categories-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 3%;
+    }
+    .sub-categories-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sub-categories-inner::-webkit-scrollbar { display: none; }
+    .cat-pill-btn {
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .cat-pill-btn.active, .cat-pill-btn:hover {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    /* ================= 3. البانر الترحيبي والشبكات المتسلسلة ================= */
+    .main-page-wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 3% 56px;
+    }
+
+    .welcome-hero-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: var(--gold-light);
+      border-radius: 16px;
+      border: 1.5px solid var(--gold);
+      padding: 24px 26px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .welcome-hero-banner h1 {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .welcome-hero-banner p {
+      font-size: 14.5px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      max-width: 580px;
+    }
+    .hero-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 20px;
+      border-radius: 9px;
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+    .hero-side-status {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(200, 162, 86, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .hero-side-status strong { display: block; font-size: 17px; color: var(--gold-light); margin-bottom: 4px; }
+    .hero-side-status span { font-size: 12.5px; color: #ffffff; }
+
+    .mid-promo-strip {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mid-promo-strip strong { font-size: 15px; color: var(--navy); }
+    .mid-promo-strip span { font-size: 13px; color: var(--emerald); font-weight: 800; }
+
+    .store-section-block { margin-bottom: 34px; }
+    .section-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head-bar h2 {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 14px;
+    }
+    .product-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: 0.16s ease;
+    }
+    .product-card:hover {
+      border-color: var(--emerald);
+      box-shadow: 0 8px 20px rgba(15, 81, 50, 0.08);
+    }
+    .product-media {
+      position: relative;
+      height: 190px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .product-media img, .product-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .promo-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(15, 81, 50, 0.25);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      z-index: 2;
+    }
+
+    .fav-heart-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #64748b;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .fav-heart-btn.active {
+      color: var(--emerald);
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .quick-plus-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .quick-plus-btn:hover {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .product-body {
+      padding: 11px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .product-cat {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+    .product-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 3px 0 6px;
+      line-height: 1.35;
+      cursor: pointer;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .price-line {
+      margin-top: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .price-now { font-size: 16px; font-weight: 900; color: var(--navy); }
+    .price-old { font-size: 12px; color: var(--text-muted); text-decoration: line-through; }
+
+    .btn-card-cart {
+      margin-top: 9px;
+      width: 100%;
+      height: 35px;
+      border-radius: 8px;
+      border: 1px solid var(--emerald);
+      background: var(--emerald);
+      color: #ffffff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-card-cart:hover {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--gold-light);
+    }
+
+    /* ================= 4. المودالات والخريطة وتفاصيل المنتج ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(14, 23, 42, 0.62);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: min(880px, 100%);
+      background: #ffffff;
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    .map-top-controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-use-gps {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--gold);
+      background: var(--navy);
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .map-search-input {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 13.5px;
+      width: 100%;
+      outline: none;
+    }
+    .btn-search-place {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: var(--navy);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #realLeafletMap {
+      width: 100%;
+      height: 310px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 10px;
+      z-index: 1;
+      background: #e2e8f0;
+    }
+
+    .madar-map-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transform: translate(-50%, -125%);
+      display: inline-block;
+    }
+    .madar-map-pill.in-zone {
+      background: var(--navy);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+    }
+    .madar-map-pill.out-zone {
+      background: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+    }
+
+    .product-detail-top {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    .detail-img-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .detail-img-box img { max-height: 260px; max-width: 100%; object-fit: contain; border-radius: 10px; }
+
+    .variants-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .variant-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--navy);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .variant-chip.active {
+      background: var(--navy);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .specs-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .specs-table td:first-child {
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--cream);
+      width: 34%;
+    }
+
+    .bundle-box {
+      background: var(--cream);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .bundle-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .bundle-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 150px;
+      flex: 1;
+    }
+
+    .cart-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(14, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      justify-content: flex-end;
+    }
+    .cart-drawer-backdrop.open { display: flex; }
+    .cart-drawer {
+      width: min(400px, 100%);
+      background: #ffffff;
+      height: 100%;
+      border-right: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .store-footer {
+      background: var(--navy-dark);
+      color: var(--gold-light);
+      text-align: center;
+      padding: 18px 3%;
+      border-top: 1px solid rgba(200, 162, 86, 0.35);
+      font-size: 13px;
+    }
+    .store-footer a {
+      color: var(--gold);
+      text-decoration: underline;
+      font-weight: 800;
+    }
+
+    @media (max-width: 850px) {
+      .welcome-hero-banner, .product-detail-top { grid-template-columns: 1fr; }
+      .map-top-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. الشريط العلوي ================= -->
+  <header class="store-header">
+    <div class="header-inner">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <a href="index.html" class="brand-link">
+          <div class="brand-mark">م</div>
+          <div class="brand-text">
+            <strong id="brandArTitle">مدار ✦</strong>
+            <small>MADAR</small>
+          </div>
+        </a>
+
+        <button type="button" class="location-trigger-btn" onclick="openLocationMapModal()">
+          <span>📍</span>
+          <span id="locBtnPrefix">آخر •</span>
+          <strong id="headerCityLabel">الرياض</strong>
+          <span>⌄</span>
+        </button>
+      </div>
+
+      <div class="search-bar-box">
+        <input type="search" id="storeSearchInput" placeholder="ما الذي تبحث عنه في مدار؟">
+        <span>🔍</span>
+      </div>
+
+      <div class="header-nav-group">
+        <button type="button" class="hdr-mini-btn" id="langToggleBtn" onclick="toggleStoreLanguage()">English</button>
+        <button type="button" class="hdr-mini-btn" id="ordersHdrBtn" onclick="openOrdersModal()">📦 الطلبات</button>
+
+        <a href="auth/login.html" class="btn-header-auth" id="headerLoginLink">تسجيل الدخول</a>
+        <button type="button" class="account-menu-btn" id="headerAccountBtn" onclick="openAccountModal()"></button>
+
+        <button type="button" class="hdr-mini-btn" onclick="openFavoritesModal()">
+          <span>♥</span>
+          <span id="favHdrText">المفضلة</span>
+          <span class="cart-count-badge" id="favCountBadge">0</span>
+        </button>
+
+        <button type="button" class="hdr-mini-btn" onclick="openCartDrawer()">
+          <span>🛒</span>
+          <span id="cartHdrText">عربة التسوق</span>
+          <span class="cart-count-badge" id="cartCountBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. شريط الأقسام المتنوعة ================= -->
+  <div class="sub-categories-bar">
+    <div class="sub-categories-inner" id="categoryFilterBar"></div>
+  </div>
+
+  <!-- ================= 3. البانر الترحيبي والشبكات المتسلسلة ================= -->
+  <main class="main-page-wrap">
+    <section class="welcome-hero-banner">
+      <div>
+        <h1 id="heroMainTitle">أهلاً بك في متجر مدار</h1>
+        <p id="heroMainDesc">حياك الله في متجر مدار! نتمنى لك تسوقاً مريحاً وممتعاً بين تشكيلة واسعة من المنتجات والملحقات اليومية.</p>
+        <a href="#storeSectionsContainer" class="hero-cta-btn" id="heroCtaText">تسوق الآن ←</a>
+      </div>
+      <div class="hero-side-status">
+        <strong>MADAR ✦</strong>
+        <span id="heroDeliverySummary">الرياض • طلبك هيوصل هنا</span>
+      </div>
+    </section>
+
+    <div class="mid-promo-strip">
+      <strong id="midBannerTitle">✦ عروض مدار المختارة وأقل الأسعار</strong>
+      <span id="midBannerSub">تشكيلة متنوعة من الجوالات، الكمبيوترات، الأزياء، العطور، والهدايا</span>
+    </div>
+
+    <div id="storeSectionsContainer"></div>
+  </main>
+
+  <footer class="store-footer">
+    <strong>MADAR © 2026</strong> &bull; <span id="footerStoreLabel">متجر مدار الإلكتروني</span> &bull;
+    <a href="https://github.com/J7V00/madar-store" target="_blank" rel="noopener">GitHub (J7V00/madar-store)</a>
+  </footer>
+
+  <!-- ================= 4. نافذة الخريطة الحقيقية و GPS ================= -->
+  <div class="modal-backdrop" id="locationMapModal" onclick="if(event.target===this) closeLocationMapModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+        <h3 style="font-size:18px; font-weight:900; color:var(--navy);" id="mapModalTitle">← إضافة عنوان جديد وتحديد موقع التوصيل</h3>
+        <button type="button" onclick="closeLocationMapModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="map-top-controls">
+        <button type="button" class="btn-use-gps" id="gpsRealBtn" onclick="useRealGPSLocation()">◎ استخدم موقعك الحالي</button>
+        <input type="text" id="mapAddressSearchInput" class="map-search-input" placeholder="ابحث عن عنوانك الوطني، الحي، أو المدينة..." onkeydown="if(event.key==='Enter') searchPlaceOnMap()">
+        <button type="button" class="btn-search-place" id="mapSearchBtn" onclick="searchPlaceOnMap()">بحث</button>
+      </div>
+
+      <div id="realLeafletMap"></div>
+
+      <div id="mapCoordsReadout" style="font-size:12px; color:var(--text-muted); margin-bottom:10px; font-weight:700;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:var(--cream); padding:12px 14px; border-radius:12px; border:1px solid var(--border);">
+        <div>
+          <strong id="selectedMapAddressTitle" style="display:block; font-size:14px; color:var(--navy);"></strong>
+          <small id="selectedMapDeliveryBadge" style="font-weight:800;"></small>
+        </div>
+        <button type="button" id="confirmMapLocationBtn" onclick="confirmSelectedLocation()" style="padding:10px 22px; border-radius:10px; border:1px solid var(--gold); background:var(--navy); color:var(--gold-light); font:inherit; font-size:13.5px; font-weight:900; cursor:pointer;">تأكيد الموقع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. نافذة تفاصيل المنتج الشاملة ================= -->
+  <div class="modal-backdrop" id="productDetailModal" onclick="if(event.target===this) closeProductDetailModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <h3 style="font-size:18px; font-weight:900; color:var(--navy);" id="detailProdTitle"></h3>
+        <button type="button" onclick="closeProductDetailModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="product-detail-top">
+        <div class="detail-img-box">
+          <img id="detailProdImg" src="" alt="">
+        </div>
+
+        <div>
+          <span id="detailProdCat" style="font-size:12px; font-weight:800; color:var(--emerald);"></span>
+          <h4 id="detailProdNameHeading" style="font-size:20px; font-weight:900; color:var(--navy); margin:4px 0 8px;"></h4>
+          <div style="display:flex; align-items:baseline; gap:10px; margin-bottom:8px;">
+            <span id="detailProdPrice" style="font-size:22px; font-weight:900; color:var(--navy);"></span>
+            <span id="detailProdOldPrice" style="font-size:13.5px; color:var(--text-muted); text-decoration:line-through;"></span>
+          </div>
+          <p id="detailProdDesc" style="font-size:13.5px; color:var(--text-muted); line-height:1.65;"></p>
+
+          <div style="margin-top:12px;">
+            <strong style="font-size:13px; color:var(--navy);" id="variantsLabel">الأنواع / الإصدارات المتاحة:</strong>
+            <div class="variants-row" id="productVariantsRow"></div>
+          </div>
+
+          <button type="button" id="detailAddMainBtn" class="btn-card-cart" style="height:42px; font-size:14px;"></button>
+        </div>
+      </div>
+
+      <strong style="font-size:15px; color:var(--navy); display:block; margin-bottom:6px;" id="specsHeading">نظرة عامة والمواصفات</strong>
+      <table class="specs-table" id="detailSpecsTable"></table>
+
+      <div class="bundle-box">
+        <strong style="font-size:15px; color:var(--navy);" id="reviewsHeading">تقييمات العملاء</strong>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-top:4px;" id="reviewsSummaryText"></p>
+      </div>
+
+      <div class="bundle-box">
+        <strong style="font-size:15px; color:var(--navy);" id="bundleSectionTitle">✦ يُباع معها أيضاً</strong>
+        <p style="font-size:12px; color:var(--text-muted);" id="bundleSectionSub">اختر المنتجات المكملة لإضافتها معاً بضغطة واحدة:</p>
+        <div class="bundle-grid" id="bundleItemsGrid"></div>
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <strong id="bundleCombinedTotal" style="font-size:14.5px; color:var(--navy);"></strong>
+          <button type="button" id="addBundleBtn" onclick="addSelectedBundleToCart()" style="padding:8px 18px; border-radius:9px; border:1px solid var(--gold); background:var(--navy); color:var(--gold-light); font:inherit; font-size:13px; font-weight:900; cursor:pointer;">أضف المحدد معاً</button>
+        </div>
+      </div>
+
+      <div>
+        <strong style="font-size:15px; color:var(--navy); display:block; margin-bottom:10px;" id="similarSectionTitle">✦ زيادة من نفس الفئة</strong>
+        <div class="products-grid" id="moreSimilarProductsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 6. نافذة حسابي ================= -->
+  <div class="modal-backdrop" id="accountModal" onclick="if(event.target===this) closeAccountModal()">
+    <div class="modal-box" style="width:min(500px, 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <h3 style="font-size:18px; font-weight:900; color:var(--navy);" id="accountModalTitle">حسابي في مدار</h3>
+        <button type="button" onclick="closeAccountModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="accountProfileDetails" style="display:grid; gap:8px; font-size:14px; margin-bottom:16px;"></div>
+      <button type="button" onclick="logoutCustomer()" style="width:100%; height:40px; border-radius:9px; border:1px solid var(--red); background:#fef2f2; color:var(--red); font:inherit; font-weight:900; cursor:pointer;" id="accountLogoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <!-- ================= 7. نافذة المفضلة ================= -->
+  <div class="modal-backdrop" id="favoritesModal" onclick="if(event.target===this) closeFavoritesModal()">
+    <div class="modal-box" style="width:min(680px, 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <h3 style="font-size:18px; font-weight:900; color:var(--navy);" id="favModalTitle">♥ قائمة المفضلة</h3>
+        <button type="button" onclick="closeFavoritesModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="favoritesListContainer" class="products-grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= 8. نافذة الطلبات ================= -->
+  <div class="modal-backdrop" id="ordersModal" onclick="if(event.target===this) closeOrdersModal()">
+    <div class="modal-box" style="width:min(640px, 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <h3 style="font-size:18px; font-weight:900; color:var(--navy);" id="ordersModalTitle">📦 طلباتي في مدار</h3>
+        <button type="button" onclick="closeOrdersModal()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="customerOrdersList" style="display:grid; gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= 9. عربة التسوق الجانبية ================= -->
+  <div class="cart-drawer-backdrop" id="cartDrawerBackdrop">
+    <div class="cart-drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:12px;">
+        <h3 style="font-size:18px; font-weight:900; color:var(--navy);" id="cartDrawerTitle">🛒 عربة التسوق</h3>
+        <button type="button" onclick="closeCartDrawer()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:#fff; font-weight:900; cursor:pointer;">✕</button>
+      </div>
+      <div id="cartDeliveryNotice" style="background:var(--bg-soft); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:12px; font-weight:800; color:var(--navy); margin-bottom:12px;"></div>
+      <div id="cartItemsList" style="flex:1; overflow-y:auto;"></div>
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:900; margin-bottom:10px;">
+          <span id="cartTotalLabel">الإجمالي:</span>
+          <span id="cartTotalAmount">0.00 ر.س</span>
+        </div>
+        <button type="button" id="checkoutSubmitBtn" onclick="submitCustomerOrder()" style="width:100%; height:44px; border-radius:9px; border:1px solid var(--gold); background:var(--navy); color:var(--gold-light); font:inherit; font-size:14px; font-weight:900; cursor:pointer;">إتمام الطلب ←</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    "use strict";
+
+    // الربط التلقائي بين السيرفر المحلي و GitHub Pages
+    const IS_GITHUB_PAGES = window.location.hostname.endsWith("github.io");
+    const API_BASE = (window.location.port === "3000") ? "" : (IS_GITHUB_PAGES ? "" : "http://localhost:3000");
+    const GITHUB_REPO_URL = "https://github.com/J7V00/madar-store";
+
+    const RIYADH_HUB = { lat: 24.7136, lng: 46.6753 };
+    const MAX_DELIVERY_RADIUS_KM = 35;
+
+    let isEnglish = false;
+
+    const STORE_CATEGORIES_LIST = [
+      { ar: "الإلكترونيات", en: "Electronics" },
+      { ar: "الجمال والعطور", en: "Beauty & Fragrances" },
+      { ar: "المنزل", en: "Home" },
+      { ar: "البقالة", en: "Grocery" },
+      { ar: "أزياء الرجال", en: "Men's Fashion" },
+      { ar: "أزياء النساء", en: "Women's Fashion" },
+      { ar: "مستلزمات الأم والبيبي", en: "Baby & Mom" },
+      { ar: "الألعاب", en: "Toys" },
+      { ar: "أزياء الأولاد", en: "Boys' Fashion" },
+      { ar: "الرياضة", en: "Sports" },
+      { ar: "كرة القدم", en: "Football" },
+      { ar: "أغراض الرياضة", en: "Fitness Gear" },
+      { ar: "الصحة والتغذية", en: "Health & Nutrition" },
+      { ar: "القرطاسية", en: "Stationery" },
+      { ar: "الكتب", en: "Books" },
+      { ar: "السيارات", en: "Automotive" },
+      { ar: "الموسيقى", en: "Music" },
+      { ar: "الهدايا", en: "Gifts" }
+    ];
+
+    const I18N = {
+      ar: {
+        lang: "ar",
+        dir: "rtl",
+        brand: "مدار ✦",
+        locPrefix: "آخر •",
+        searchPlaceholder: "ما الذي تبحث عنه في مدار؟",
+        langBtn: "English",
+        ordersBtn: "📦 الطلبات",
+        loginBtn: "تسجيل الدخول",
+        accountBtn: "حسابي",
+        favBtn: "المفضلة",
+        cartBtn: "عربة التسوق",
+        allCats: "الكل",
+        heroTitle: "أهلاً بك في متجر مدار",
+        heroDesc: "حياك الله في متجر مدار! نتمنى لك تسوقاً مريحاً وممتعاً بين تشكيلة واسعة من المنتجات والملحقات اليومية.",
+        heroCta: "تسوق الآن ←",
+        midTitle: "✦ عروض مدار المختارة وأقل الأسعار",
+        midSub: "تشكيلة متنوعة من الجوالات، الكمبيوترات، الأزياء، العطور، والهدايا",
+        footerStore: "متجر مدار الإلكتروني",
+        mapTitle: "← إضافة عنوان جديد وتحديد موقع التوصيل",
+        gpsBtn: "◎ استخدم موقعك الحالي",
+        mapSearchPlaceholder: "ابحث عن عنوانك الوطني، الحي، أو المدينة...",
+        mapSearchBtn: "بحث",
+        confirmLocBtn: "تأكيد الموقع",
+        inZonePin: "طلبك هيوصل هنا",
+        outZonePin: "خارج نطاق التوصيل",
+        addCartBtn: "🛒 أضف إلى عربة التسوق",
+        variantsLabel: "الأنواع / الإصدارات المتاحة:",
+        specsHeading: "نظرة عامة والمواصفات",
+        reviewsHeading: "تقييمات العملاء",
+        reviewsSummary: "تقييم عام مرتفع من عملاء مدار مع تجربة توصيل واضحة ومريحة.",
+        bundleTitle: "✦ يُباع معها أيضاً",
+        bundleSub: "اختر المنتجات المكملة لإضافتها معاً بضغطة واحدة:",
+        addBundleBtn: "أضف المحدد معاً",
+        similarTitle: "✦ زيادة من نفس الفئة",
+        accountModalTitle: "حسابي في مدار",
+        accountLogoutBtn: "تسجيل الخروج",
+        favModalTitle: "♥ قائمة المفضلة",
+        ordersModalTitle: "📦 طلباتي في مدار",
+        cartTitle: "🛒 عربة التسوق",
+        totalLabel: "الإجمالي:",
+        checkoutBtn: "إتمام الطلب ←",
+        currency: "ر.س"
+      },
+      en: {
+        lang: "en",
+        dir: "ltr",
+        brand: "MADAR ✦",
+        locPrefix: "Deliver to •",
+        searchPlaceholder: "What are you looking for in MADAR?",
+        langBtn: "العربية",
+        ordersBtn: "📦 Orders",
+        loginBtn: "Login",
+        accountBtn: "My Account",
+        favBtn: "Favorites",
+        cartBtn: "Cart",
+        allCats: "All",
+        heroTitle: "Welcome to MADAR Store",
+        heroDesc: "Welcome to MADAR! Enjoy a comfortable, effortless shopping experience across our wide collection of daily products and accessories.",
+        heroCta: "Shop Now →",
+        midTitle: "✦ MADAR Featured Deals & Best Prices",
+        midSub: "A wide selection of smartphones, computers, fashion, fragrances, and gifts",
+        footerStore: "MADAR Online Store",
+        mapTitle: "← Add New Address & Delivery Location",
+        gpsBtn: "◎ Use Current Location",
+        mapSearchPlaceholder: "Search national address, district, or city...",
+        mapSearchBtn: "Search",
+        confirmLocBtn: "Confirm Location",
+        inZonePin: "Your order will arrive here",
+        outZonePin: "Out of delivery zone",
+        addCartBtn: "🛒 Add to Cart",
+        variantsLabel: "Available Types / Editions:",
+        specsHeading: "Overview & Specifications",
+        reviewsHeading: "Customer Reviews",
+        reviewsSummary: "High overall rating from MADAR shoppers with a clear, smooth delivery experience.",
+        bundleTitle: "✦ Frequently Bought Together",
+        bundleSub: "Select complementary items to add together in one click:",
+        addBundleBtn: "Add Selected Together",
+        similarTitle: "✦ More from Same Category",
+        accountModalTitle: "My Account at MADAR",
+        accountLogoutBtn: "Logout",
+        favModalTitle: "♥ Favorites List",
+        ordersModalTitle: "📦 My Orders at MADAR",
+        cartTitle: "🛒 Shopping Cart",
+        totalLabel: "Total:",
+        checkoutBtn: "Checkout →",
+        currency: "SAR"
+      }
+    };
+
+    function t() { return isEnglish ? I18N.en : I18N.ar; }
+
+    function buildCleanProductSvg(title, badge, fg, bg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190" viewBox="0 0 300 190">
+        <rect width="300" height="190" rx="12" fill="${bg}"/>
+        <circle cx="150" cy="82" r="42" fill="${fg}" fill-opacity="0.12" stroke="${fg}" stroke-width="2"/>
+        <text x="150" y="88" text-anchor="middle" font-family="Tajawal, sans-serif" font-size="16" font-weight="900" fill="#0e172a">${badge}</text>
+        <text x="150" y="148" text-anchor="middle" font-family="Tajawal, sans-serif" font-size="13" font-weight="800" fill="#0e172a">${title}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const PHOTOS = {
+      phone: buildCleanProductSvg("هاتف مدار 17 برو ماكس", "PHONE", "#0f5132", "#f0fdf4"),
+      laptop: buildCleanProductSvg("كمبيوتر مدار المحمول", "LAPTOP", "#0e172a", "#f8fafc"),
+      perfume: buildCleanProductSvg("عطر مدار الفاخر", "PERFUME", "#8c6823", "#fffbeb"),
+      fashion: buildCleanProductSvg("أزياء مدار اليومية", "FASHION", "#0f5132", "#faf8f3"),
+      headphones: buildCleanProductSvg("سماعة مدار اللاسلكية", "AUDIO", "#0e172a", "#f1f5f9"),
+      watch: buildCleanProductSvg("ساعة مدار الكلاسيكية", "WATCH", "#8c6823", "#fefce8")
+    };
+
+    const THIRTY_MADAR_PRODUCTS = [
+      { id: "m1", name: "هاتف مدار 17 برو ماكس - 256GB إصدار الشرق الأوسط", nameEn: "MADAR 17 Pro Max - 256GB Middle East Edition", category: "الإلكترونيات", categoryEn: "Electronics", home_section_title: "أقل سعر وعروض مدار", home_section_titleEn: "Best Prices & MADAR Deals", price: 4599, old_price: 5099, promo_text: "خصم 10%", promo_textEn: "10% OFF", image: PHOTOS.phone, description: "إصدار متكامل بشاشة مريحة للعين وأداء سريع وتصميم متزن مع دعم الشرائح الحديثة.", descriptionEn: "Complete edition with an eye-friendly display, fast performance, and balanced design.", variants: ["فضي • 256GB", "كحلي • 256GB", "ذهبي • 512GB", "أبيض • 1TB"] },
+      { id: "m2", name: "كمبيوتر مدار المحمول برو 14 - معالج سريع وذاكرة 16GB", nameEn: "MADAR Pro Laptop 14 - Fast Processor & 16GB RAM", category: "الإلكترونيات", categoryEn: "Electronics", home_section_title: "أقل سعر وعروض مدار", home_section_titleEn: "Best Prices & MADAR Deals", price: 3750, old_price: 4250, promo_text: "خصم 12%", promo_textEn: "12% OFF", image: PHOTOS.laptop, description: "جهاز محمول عملي للعمل والدراسة مع شاشة واضحة ولوحة مفاتيح مريحة.", descriptionEn: "Practical laptop for work and study with a clear display and comfortable keyboard.", variants: ["فضي 16GB", "كحلي 16GB", "رمادي 32GB", "ذهبي 32GB"] },
+      { id: "m3", name: "عطر مدار الشرقي الفاخر - 100 مل", nameEn: "MADAR Oriental Luxury Perfume - 100ml", category: "الجمال والعطور", categoryEn: "Beauty & Fragrances", home_section_title: "أقل سعر وعروض مدار", home_section_titleEn: "Best Prices & MADAR Deals", price: 320, old_price: 395, promo_text: "ثبات مميز", promo_textEn: "Long Lasting", image: PHOTOS.perfume, description: "تركيبة عطرية هادئة ومتزنة تبقى طوال اليوم.", descriptionEn: "Calm balanced fragrance that lasts throughout the day.", variants: ["100 مل", "50 مل", "مجموعة هدايا", "عبوة إعادة تعبئة"] },
+      { id: "m4", name: "تي شيرت مدار القطني المريح - أزياء الرجال", nameEn: "MADAR Cotton Comfort T-Shirt - Men's Fashion", category: "أزياء الرجال", categoryEn: "Men's Fashion", home_section_title: "أقل سعر وعروض مدار", home_section_titleEn: "Best Prices & MADAR Deals", price: 119, old_price: 159, promo_text: "خصم 25%", promo_textEn: "25% OFF", image: PHOTOS.fashion, description: "قماش قطني ناعم ومريح يسهل تنسيقه مع البنطلون والإكسسوارات.", descriptionEn: "Soft comfortable cotton fabric easy to pair with trousers and accessories.", variants: ["مقاس S", "مقاس M", "مقاس L", "مقاس XL"] },
+      { id: "m5", name: "سماعة مدار اللاسلكية بعزل ضوضاء مريح", nameEn: "MADAR Wireless Noise-Canceling Headphones", category: "الإلكترونيات", categoryEn: "Electronics", home_section_title: "أقل سعر وعروض مدار", home_section_titleEn: "Best Prices & MADAR Deals", price: 420, old_price: 520, promo_text: "خصم 19%", promo_textEn: "19% OFF", image: PHOTOS.headphones, description: "راحة عالية للأذن وصوت واضح للاستخدام اليومي.", descriptionEn: "High ear comfort and crisp audio for everyday use.", variants: ["فحمي", "فضي", "ذهبي", "كحلي"] },
+      { id: "m6", name: "ساعة مدار الكلاسيكية بإطار معدني", nameEn: "MADAR Classic Metallic Watch", category: "الهدايا", categoryEn: "Gifts", home_section_title: "أقل سعر وعروض مدار", home_section_titleEn: "Best Prices & MADAR Deals", price: 590, old_price: 720, promo_text: "هدية مميزة", promo_textEn: "Gift Pick", image: PHOTOS.watch, description: "ساعة أنيقة بتصميم متزن وواضح يناسب إطلالتك اليومية.", descriptionEn: "Elegant watch with a balanced dial for daily style.", variants: ["جلد بني", "جلد أسود", "سوار فضي", "علبة هدايا"] },
+      { id: "m7", name: "منتج مدار أزياء النساء - إصدار 7", nameEn: "MADAR Women's Fashion Item - Edition 7", category: "أزياء النساء", categoryEn: "Women's Fashion", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 245, old_price: 295, promo_text: "خصم 17%", promo_textEn: "17% OFF", image: PHOTOS.fashion, description: "خيار مختار من قسم أزياء النساء في متجر مدار.", descriptionEn: "Curated selection from Women's Fashion at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m8", name: "منتج مدار المنزل - إصدار 8", nameEn: "MADAR Home Item - Edition 8", category: "المنزل", categoryEn: "Home", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 285, old_price: 340, promo_text: "منزلي", promo_textEn: "Home Pick", image: PHOTOS.perfume, description: "خيار مختار من قسم المنزل في متجر مدار.", descriptionEn: "Curated selection from Home at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m9", name: "منتج مدار البقالة - إصدار 9", nameEn: "MADAR Grocery Item - Edition 9", category: "البقالة", categoryEn: "Grocery", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 85, old_price: 105, promo_text: "توفير", promo_textEn: "Value", image: PHOTOS.perfume, description: "خيار مختار من قسم البقالة في متجر مدار.", descriptionEn: "Curated selection from Grocery at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m10", name: "منتج مدار مستلزمات الأم والبيبي - إصدار 10", nameEn: "MADAR Baby & Mom Item - Edition 10", category: "مستلزمات الأم والبيبي", categoryEn: "Baby & Mom", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 165, old_price: 199, promo_text: "مريح", promo_textEn: "Comfort", image: PHOTOS.fashion, description: "خيار مختار من قسم مستلزمات الأم والبيبي في متجر مدار.", descriptionEn: "Curated selection from Baby & Mom at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m11", name: "منتج مدار الألعاب - إصدار 11", nameEn: "MADAR Toys Item - Edition 11", category: "الألعاب", categoryEn: "Toys", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 140, old_price: 175, promo_text: "جديد", promo_textEn: "New", image: PHOTOS.headphones, description: "خيار مختار من قسم الألعاب في متجر مدار.", descriptionEn: "Curated selection from Toys at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m12", name: "منتج مدار أزياء الأولاد - إصدار 12", nameEn: "MADAR Boys' Fashion Item - Edition 12", category: "أزياء الأولاد", categoryEn: "Boys' Fashion", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 115, old_price: 145, promo_text: "عملي", promo_textEn: "Practical", image: PHOTOS.fashion, description: "خيار مختار من قسم أزياء الأولاد في متجر مدار.", descriptionEn: "Curated selection from Boys' Fashion at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m13", name: "منتج مدار الرياضة - إصدار 13", nameEn: "MADAR Sports Item - Edition 13", category: "الرياضة", categoryEn: "Sports", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 230, old_price: 280, promo_text: "نشاط", promo_textEn: "Active", image: PHOTOS.watch, description: "خيار مختار من قسم الرياضة في متجر مدار.", descriptionEn: "Curated selection from Sports at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m14", name: "منتج مدار كرة القدم - إصدار 14", nameEn: "MADAR Football Item - Edition 14", category: "كرة القدم", categoryEn: "Football", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 155, old_price: 190, promo_text: "مختار", promo_textEn: "Selected", image: PHOTOS.watch, description: "خيار مختار من قسم كرة القدم في متجر مدار.", descriptionEn: "Curated selection from Football at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m15", name: "منتج مدار أغراض الرياضة - إصدار 15", nameEn: "MADAR Fitness Gear Item - Edition 15", category: "أغراض الرياضة", categoryEn: "Fitness Gear", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 195, old_price: 240, promo_text: "خصم 19%", promo_textEn: "19% OFF", image: PHOTOS.headphones, description: "خيار مختار من قسم أغراض الرياضة في متجر مدار.", descriptionEn: "Curated selection from Fitness Gear at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m16", name: "منتج مدار الصحة والتغذية - إصدار 16", nameEn: "MADAR Health Item - Edition 16", category: "الصحة والتغذية", categoryEn: "Health & Nutrition", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 130, old_price: 160, promo_text: "عناية", promo_textEn: "Care", image: PHOTOS.perfume, description: "خيار مختار من قسم الصحة والتغذية في متجر مدار.", descriptionEn: "Curated selection from Health & Nutrition at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m17", name: "منتج مدار القرطاسية - إصدار 17", nameEn: "MADAR Stationery Item - Edition 17", category: "القرطاسية", categoryEn: "Stationery", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 65, old_price: 85, promo_text: "مكتبي", promo_textEn: "Office", image: PHOTOS.laptop, description: "خيار مختار من قسم القرطاسية في متجر مدار.", descriptionEn: "Curated selection from Stationery at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m18", name: "منتج مدار الكتب - إصدار 18", nameEn: "MADAR Books Item - Edition 18", category: "الكتب", categoryEn: "Books", home_section_title: "أقسام مدار المتنوعة", home_section_titleEn: "MADAR Diverse Categories", price: 75, old_price: 95, promo_text: "قراءة", promo_textEn: "Reading", image: PHOTOS.laptop, description: "خيار مختار من قسم الكتب في متجر مدار.", descriptionEn: "Curated selection from Books at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m19", name: "منتج مدار السيارات - إصدار 19", nameEn: "MADAR Automotive Item - Edition 19", category: "السيارات", categoryEn: "Automotive", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 180, old_price: 225, promo_text: "للسيارة", promo_textEn: "Auto", image: PHOTOS.phone, description: "خيار مختار من قسم السيارات في متجر مدار.", descriptionEn: "Curated selection from Automotive at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m20", name: "منتج مدار الموسيقى - إصدار 20", nameEn: "MADAR Music Item - Edition 20", category: "الموسيقى", categoryEn: "Music", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 350, old_price: 410, promo_text: "صوت", promo_textEn: "Audio", image: PHOTOS.headphones, description: "خيار مختار من قسم الموسيقى في متجر مدار.", descriptionEn: "Curated selection from Music at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m21", name: "منتج مدار الهدايا - إصدار 21", nameEn: "MADAR Gifts Item - Edition 21", category: "الهدايا", categoryEn: "Gifts", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 210, old_price: 260, promo_text: "هدية", promo_textEn: "Gift", image: PHOTOS.watch, description: "خيار مختار من قسم الهدايا في متجر مدار.", descriptionEn: "Curated selection from Gifts at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m22", name: "جهاز مدار الذكي - إصدار 22", nameEn: "MADAR Smart Phone - Edition 22", category: "الإلكترونيات", categoryEn: "Electronics", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 2690, old_price: 3050, promo_text: "إصدار خاص", promo_textEn: "Special", image: PHOTOS.phone, description: "خيار مختار من قسم الإلكترونيات في متجر مدار.", descriptionEn: "Curated selection from Electronics at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m23", name: "عطر مدار المختار - إصدار 23", nameEn: "MADAR Selected Perfume - Edition 23", category: "الجمال والعطور", categoryEn: "Beauty & Fragrances", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 275, old_price: 330, promo_text: "ثبات", promo_textEn: "Lasting", image: PHOTOS.perfume, description: "خيار مختار من قسم الجمال والعطور في متجر مدار.", descriptionEn: "Curated selection from Beauty & Fragrances at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m24", name: "تي شيرت مدار - إصدار 24", nameEn: "MADAR T-Shirt - Edition 24", category: "أزياء الرجال", categoryEn: "Men's Fashion", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 175, old_price: 215, promo_text: "يُباع معها", promo_textEn: "Bundle Pick", image: PHOTOS.fashion, description: "خيار مختار من قسم أزياء الرجال في متجر مدار.", descriptionEn: "Curated selection from Men's Fashion at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m25", name: "طقم مدار النسائي - إصدار 25", nameEn: "MADAR Women Set - Edition 25", category: "أزياء النساء", categoryEn: "Women's Fashion", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 260, old_price: 310, promo_text: "مختار", promo_textEn: "Selected", image: PHOTOS.fashion, description: "خيار مختار من قسم أزياء النساء في متجر مدار.", descriptionEn: "Curated selection from Women's Fashion at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m26", name: "معدات مدار الرياضية - إصدار 26", nameEn: "MADAR Sports Set - Edition 26", category: "الرياضة", categoryEn: "Sports", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 215, old_price: 265, promo_text: "مريح", promo_textEn: "Comfort", image: PHOTOS.watch, description: "خيار مختار من قسم الرياضة في متجر مدار.", descriptionEn: "Curated selection from Sports at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m27", name: "لابتوب مدار برو - إصدار 27", nameEn: "MADAR Pro Laptop - Edition 27", category: "الإلكترونيات", categoryEn: "Electronics", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 3990, old_price: 4450, promo_text: "خصم 10%", promo_textEn: "10% OFF", image: PHOTOS.laptop, description: "خيار مختار من قسم الإلكترونيات في متجر مدار.", descriptionEn: "Curated selection from Electronics at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m28", name: "عطر مدار المميز - إصدار 28", nameEn: "MADAR Signature Perfume - Edition 28", category: "الجمال والعطور", categoryEn: "Beauty & Fragrances", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 290, old_price: 350, promo_text: "مميز", promo_textEn: "Signature", image: PHOTOS.perfume, description: "خيار مختار من قسم الجمال والعطور في متجر مدار.", descriptionEn: "Curated selection from Beauty & Fragrances at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m29", name: "ملابس مدار العملية - إصدار 29", nameEn: "MADAR Casual Wear - Edition 29", category: "أزياء الرجال", categoryEn: "Men's Fashion", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 149, old_price: 185, promo_text: "عملي", promo_textEn: "Practical", image: PHOTOS.fashion, description: "خيار مختار من قسم أزياء الرجال في متجر مدار.", descriptionEn: "Curated selection from Men's Fashion at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] },
+      { id: "m30", name: "هدية مدار الفاخرة - إصدار 30", nameEn: "MADAR Luxury Gift - Edition 30", category: "الهدايا", categoryEn: "Gifts", home_section_title: "زيادة من منتجات مدار", home_section_titleEn: "More from MADAR", price: 225, old_price: 275, promo_text: "مدار", promo_textEn: "MADAR", image: PHOTOS.watch, description: "خيار مختار من قسم الهدايا في متجر مدار.", descriptionEn: "Curated selection from Gifts at MADAR.", variants: ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"] }
+    ];
+
+    function getProdName(p) { return isEnglish ? (p.nameEn || p.name) : p.name; }
+    function getProdCat(p) { return isEnglish ? (p.categoryEn || p.category || "General") : (p.category || "عام"); }
+    function getProdSec(p) { return isEnglish ? (p.home_section_titleEn || p.home_section_title || "All Products") : (p.home_section_title || "جميع المنتجات"); }
+    function getProdPromo(p) { return isEnglish ? (p.promo_textEn || p.promo_text || "") : (p.promo_text || ""); }
+    function getProdDesc(p) { return isEnglish ? (p.descriptionEn || p.description || "Curated product from MADAR store.") : (p.description || "منتج مختار من متجر مدار."); }
+
+    function resolveProductImage(p) {
+      const raw = String(p.image || "").trim();
+      if (raw.startsWith("data:image/") || raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("/")) {
+        return raw;
+      }
+      const c = String(p.category || p.categoryEn || "").toLowerCase();
+      if (c.includes("جوال") || c.includes("سيار") || c.includes("phone") || c.includes("auto")) return PHOTOS.phone;
+      if (c.includes("كمبيوتر") || c.includes("إلكترون") || c.includes("قرطاس") || c.includes("كتب") || c.includes("laptop") || c.includes("elec")) return PHOTOS.laptop;
+      if (c.includes("عطر") || c.includes("جمال") || c.includes("منزل") || c.includes("بقال") || c.includes("صح") || c.includes("perfume") || c.includes("beauty")) return PHOTOS.perfume;
+      if (c.includes("سماع") || c.includes("ألعاب") || c.includes("موسيق") || c.includes("audio") || c.includes("toy")) return PHOTOS.headphones;
+      if (c.includes("ساع") || c.includes("رياض") || c.includes("قدم") || c.includes("هداي") || c.includes("watch") || c.includes("sport") || c.includes("gift")) return PHOTOS.watch;
+      return PHOTOS.fashion;
+    }
+
+    let allProducts = [];
+    let selectedCategory = "all";
+
+    let favoritesList = [];
+    try { favoritesList = JSON.parse(localStorage.getItem("madar_favorites") || "[]"); } catch {}
+
+    let shoppingCart = [];
+    try { shoppingCart = JSON.parse(localStorage.getItem("madar_cart") || "[]"); } catch {}
+
+    let deliveryState = {
+      city: "الرياض",
+      addressText: "الرياض - حي العليا / طريق الملك فهد",
+      lat: RIYADH_HUB.lat,
+      lng: RIYADH_HUB.lng,
+      inZone: true,
+      distanceKm: 0.0
+    };
+    try {
+      const savedLoc = JSON.parse(localStorage.getItem("madar_delivery_location") || "null");
+      if (savedLoc && typeof savedLoc.lat === "number") deliveryState = savedLoc;
+    } catch {}
+
+    function getActiveUser() {
+      try { return JSON.parse(localStorage.getItem("madar_active_user") || "null"); } catch { return null; }
+    }
+
+    function showWelcomeToast(userName, userEmail) {
+      const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const key = "madar_user_welcome_start_" + String(userEmail || userName).toLowerCase();
+      let start = Number(localStorage.getItem(key) || "0");
+      if (!start) { start = now; localStorage.setItem(key, String(start)); }
+      if ((now - start) > FIVE_DAYS_MS) return;
+
+      const toast = document.createElement("div");
+      toast.style.cssText = "position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:99999;background:#0e172a;color:#f4e6c8;border:1.5px solid #c8a256;padding:13px 26px;border-radius:12px;font-size:15.5px;font-weight:900;box-shadow:0 16px 40px rgba(0,0,0,0.35);";
+      toast.innerHTML = isEnglish
+        ? `Welcome <strong>${userName}</strong> ✦ Glad to have you at MADAR!`
+        : `مرحباً يا <strong>${userName}</strong> ✦ أهلاً بك في متجر مدار!`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+    function initHeaderUser() {
+      const u = getActiveUser();
+      const loginLink = document.getElementById("headerLoginLink");
+      const accBtn = document.getElementById("headerAccountBtn");
+      if (u && u.email) {
+        loginLink.style.display = "none";
+        accBtn.style.display = "inline-flex";
+        accBtn.textContent = `👤 ${t().accountBtn} (${u.name || u.username || "MADAR"})`;
+        if (u.name && !sessionStorage.getItem("madar_welcomed_user")) {
+          sessionStorage.setItem("madar_welcomed_user", "1");
+          showWelcomeToast(u.name, u.email);
+        }
+      } else {
+        loginLink.style.display = "inline-flex";
+        accBtn.style.display = "none";
+      }
+    }
+
+    function openAccountModal() {
+      const u = getActiveUser();
+      if (!u) return;
+      document.getElementById("accountProfileDetails").innerHTML = `
+        <div><strong>${isEnglish ? "Name" : "الاسم"}:</strong> ${u.name || u.username || "—"}</div>
+        <div><strong>${isEnglish ? "Email" : "البريد الإلكتروني"}:</strong> ${u.email || "—"}</div>
+        <div><strong>${isEnglish ? "Delivery Address" : "عنوان التوصيل"}:</strong> ${deliveryState.addressText}</div>
+        <div><strong>${isEnglish ? "Favorites" : "المفضلة"}:</strong> ${favoritesList.length}</div>
+        <div><strong>${isEnglish ? "Cart Items" : "عربة التسوق"}:</strong> ${shoppingCart.reduce((s, i) => s + i.quantity, 0)}</div>
+      `;
+      document.getElementById("accountModal").classList.add("open");
+    }
+    function closeAccountModal() {
+      document.getElementById("accountModal").classList.remove("open");
+    }
+
+    function logoutCustomer() {
+      localStorage.removeItem("madar_active_user");
+      sessionStorage.removeItem("madar_welcomed_user");
+      if (!IS_GITHUB_PAGES) {
+        fetch(`${API_BASE}/api/auth/logout`, { method: "POST" }).catch(() => {});
+      }
+      window.location.reload();
+    }
+
+    function applyLanguageToPage() {
+      const tr = t();
+      document.documentElement.lang = tr.lang;
+      document.documentElement.dir = tr.dir;
+
+      document.getElementById("brandArTitle").textContent = tr.brand;
+      document.getElementById("locBtnPrefix").textContent = tr.locPrefix;
+      document.getElementById("storeSearchInput").placeholder = tr.searchPlaceholder;
+      document.getElementById("langToggleBtn").textContent = tr.langBtn;
+      document.getElementById("ordersHdrBtn").textContent = tr.ordersBtn;
+      document.getElementById("headerLoginLink").textContent = tr.loginBtn;
+      document.getElementById("favHdrText").textContent = tr.favBtn;
+      document.getElementById("cartHdrText").textContent = tr.cartBtn;
+      document.getElementById("heroMainTitle").textContent = tr.heroTitle;
+      document.getElementById("heroMainDesc").textContent = tr.heroDesc;
+      document.getElementById("heroCtaText").textContent = tr.heroCta;
+      document.getElementById("midBannerTitle").textContent = tr.midTitle;
+      document.getElementById("midBannerSub").textContent = tr.midSub;
+      document.getElementById("footerStoreLabel").textContent = tr.footerStore;
+      document.getElementById("mapModalTitle").textContent = tr.mapTitle;
+      document.getElementById("gpsRealBtn").textContent = tr.gpsBtn;
+      document.getElementById("mapAddressSearchInput").placeholder = tr.mapSearchPlaceholder;
+      document.getElementById("mapSearchBtn").textContent = tr.mapSearchBtn;
+      document.getElementById("confirmMapLocationBtn").textContent = tr.confirmLocBtn;
+      document.getElementById("variantsLabel").textContent = tr.variantsLabel;
+      document.getElementById("specsHeading").textContent = tr.specsHeading;
+      document.getElementById("reviewsHeading").textContent = tr.reviewsHeading;
+      document.getElementById("reviewsSummaryText").textContent = tr.reviewsSummary;
+      document.getElementById("bundleSectionTitle").textContent = tr.bundleTitle;
+      document.getElementById("bundleSectionSub").textContent = tr.bundleSub;
+      document.getElementById("addBundleBtn").textContent = tr.addBundleBtn;
+      document.getElementById("similarSectionTitle").textContent = tr.similarTitle;
+      document.getElementById("accountModalTitle").textContent = tr.accountModalTitle;
+      document.getElementById("accountLogoutBtn").textContent = tr.accountLogoutBtn;
+      document.getElementById("favModalTitle").textContent = tr.favModalTitle;
+      document.getElementById("ordersModalTitle").textContent = tr.ordersModalTitle;
+      document.getElementById("cartDrawerTitle").textContent = tr.cartTitle;
+      document.getElementById("cartTotalLabel").textContent = tr.totalLabel;
+      document.getElementById("checkoutSubmitBtn").textContent = tr.checkoutBtn;
+
+      initHeaderUser();
+      updateLocationUI();
+      renderCategoryPills();
+      renderStoreSections();
+    }
+
+    function toggleStoreLanguage() {
+      isEnglish = !isEnglish;
+      applyLanguageToPage();
+    }
+
+    let leafletMap = null;
+    let leafletMarker = null;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = deg => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=${isEnglish ? "en" : "ar"}`,
+          { signal: AbortSignal.timeout(2500) }
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        const addr = data.address || {};
+        const city = addr.city || addr.town || addr.state || (isEnglish ? "Riyadh" : "الرياض");
+        const district = addr.suburb || addr.neighbourhood || addr.road || "";
+        return { city, fullText: district ? `${city} - ${district}` : city };
+      } catch {
+        return null;
+      }
+    }
+
+    function ensureLeafletMap() {
+      if (!window.L) return;
+      const tr = t();
+      if (!leafletMap) {
+        leafletMap = L.map("realLeafletMap", { center: [deliveryState.lat, deliveryState.lng], zoom: 12 });
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(leafletMap);
+
+        L.circle([RIYADH_HUB.lat, RIYADH_HUB.lng], {
+          radius: MAX_DELIVERY_RADIUS_KM * 1000,
+          color: "#15803d",
+          fillColor: "#15803d",
+          fillOpacity: 0.08,
+          dashArray: "6,6"
+        }).addTo(leafletMap);
+
+        const iconDiv = L.divIcon({
+          className: "madar-leaflet-pin",
+          html: `<div id="leafletStatusBubble" class="madar-map-pill ${deliveryState.inZone ? 'in-zone' : 'out-zone'}">${deliveryState.inZone ? tr.inZonePin : tr.outZonePin}</div><div style="width:16px;height:16px;border-radius:50%;background:#0e172a;border:3px solid #c8a256;transform:translate(-50%,-50%);"></div>`,
+          iconSize: [0, 0]
+        });
+
+        leafletMarker = L.marker([deliveryState.lat, deliveryState.lng], { icon: iconDiv, draggable: true }).addTo(leafletMap);
+
+        leafletMarker.on("dragend", async () => {
+          const ll = leafletMarker.getLatLng();
+          await setMapLocation(ll.lat, ll.lng);
+        });
+
+        leafletMap.on("click", async (e) => {
+          await setMapLocation(e.latlng.lat, e.latlng.lng);
+        });
+      }
+      setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 120);
+    }
+
+    async function setMapLocation(lat, lng, labelPrefix = "") {
+      const tr = t();
+      const distKm = Number(haversineKm(RIYADH_HUB.lat, RIYADH_HUB.lng, lat, lng).toFixed(1));
+      const inZone = distKm <= MAX_DELIVERY_RADIUS_KM;
+
+      deliveryState.lat = lat;
+      deliveryState.lng = lng;
+      deliveryState.distanceKm = distKm;
+      deliveryState.inZone = inZone;
+
+      if (labelPrefix) {
+        deliveryState.addressText = labelPrefix;
+      } else if (!inZone) {
+        deliveryState.addressText = isEnglish ? `Out of delivery zone (${distKm} km)` : `خارج نطاق التوصيل (${distKm} كم)`;
+      } else {
+        deliveryState.addressText = `${isEnglish ? "Riyadh" : "الرياض"} (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      }
+
+      if (leafletMap && leafletMarker) {
+        leafletMarker.setLatLng([lat, lng]);
+        leafletMap.panTo([lat, lng]);
+        const bubble = document.getElementById("leafletStatusBubble");
+        if (bubble) {
+          bubble.textContent = inZone ? tr.inZonePin : tr.outZonePin;
+          bubble.className = `madar-map-pill ${inZone ? "in-zone" : "out-zone"}`;
+        }
+      }
+
+      updateLocationUI();
+      document.getElementById("mapCoordsReadout").textContent = isEnglish
+        ? `Coordinates: ${lat.toFixed(5)}°, ${lng.toFixed(5)}° • Distance: ${distKm} km`
+        : `الإحداثيات: ${lat.toFixed(5)}°, ${lng.toFixed(5)}° • المسافة: ${distKm} كم`;
+
+      const geo = await reverseGeocode(lat, lng);
+      if (geo && geo.fullText) {
+        deliveryState.city = geo.city;
+        deliveryState.addressText = labelPrefix ? `${labelPrefix} (${geo.fullText})` : geo.fullText;
+        updateLocationUI();
+      }
+    }
+
+    function useRealGPSLocation() {
+      const btn = document.getElementById("gpsRealBtn");
+      if (!navigator.geolocation) {
+        alert(isEnglish ? "GPS is not supported in this browser." : "متصفحك لا يدعم GPS.");
+        return;
+      }
+      btn.textContent = isEnglish ? "⏳ Locating..." : "⏳ جارٍ تحديد موقعك...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          btn.textContent = t().gpsBtn;
+          await setMapLocation(pos.coords.latitude, pos.coords.longitude, isEnglish ? "Current GPS Location" : "موقعك الحالي عبر GPS");
+        },
+        (err) => {
+          btn.textContent = t().gpsBtn;
+          alert(err.message || (isEnglish ? "Unable to read GPS location." : "تعذر قراءة GPS."));
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    async function searchPlaceOnMap() {
+      const q = document.getElementById("mapAddressSearchInput").value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1&accept-language=${isEnglish ? "en" : "ar"}`,
+          { signal: AbortSignal.timeout(3000) }
+        );
+        const arr = res.ok ? await res.json() : [];
+        if (Array.isArray(arr) && arr.length > 0) {
+          const item = arr[0];
+          await setMapLocation(Number(item.lat), Number(item.lon), item.display_name.split(",")[0]);
+        }
+      } catch {}
+    }
+
+    function updateLocationUI() {
+      const tr = t();
+      document.getElementById("headerCityLabel").textContent = deliveryState.city || (isEnglish ? "Riyadh" : "الرياض");
+      document.getElementById("heroDeliverySummary").textContent = deliveryState.inZone
+        ? `${deliveryState.addressText} • ${tr.inZonePin}`
+        : `${deliveryState.addressText} • ${tr.outZonePin}`;
+
+      document.getElementById("selectedMapAddressTitle").textContent = deliveryState.addressText;
+      const badge = document.getElementById("selectedMapDeliveryBadge");
+      if (deliveryState.inZone) {
+        badge.textContent = isEnglish
+          ? `✓ Within delivery zone (${deliveryState.distanceKm} km) — ${tr.inZonePin}`
+          : `✓ ضمن نطاق التوصيل (${deliveryState.distanceKm} كم) — ${tr.inZonePin}`;
+        badge.style.color = "var(--green)";
+      } else {
+        badge.textContent = isEnglish
+          ? `✕ ${tr.outZonePin} (${deliveryState.distanceKm} km)`
+          : `✕ ${tr.outZonePin} (${deliveryState.distanceKm} كم)`;
+        badge.style.color = "var(--red)";
+      }
+    }
+
+    function openLocationMapModal() {
+      updateLocationUI();
+      document.getElementById("locationMapModal").classList.add("open");
+      ensureLeafletMap();
+    }
+    function closeLocationMapModal() {
+      document.getElementById("locationMapModal").classList.remove("open");
+    }
+
+    function confirmSelectedLocation() {
+      localStorage.setItem("madar_delivery_location", JSON.stringify(deliveryState));
+      updateLocationUI();
+      closeLocationMapModal();
+    }
+
+    async function loadProducts() {
+      allProducts = [...THIRTY_MADAR_PRODUCTS];
+      if (!IS_GITHUB_PAGES) {
+        try {
+          const res = await fetch(`${API_BASE}/api/products`, { cache: "no-store" });
+          if (res && res.ok) {
+            const data = await res.json();
+            const serverProds = (Array.isArray(data.products) ? data.products : [])
+              .filter(p => p.status !== "draft")
+              .map(p => ({ ...p, image: resolveProductImage(p) }));
+            if (serverProds.length) {
+              allProducts = [...serverProds, ...THIRTY_MADAR_PRODUCTS];
+            }
+          }
+        } catch {}
+      }
+      renderCategoryPills();
+      renderStoreSections();
+    }
+
+    function renderCategoryPills() {
+      try {
+        const tr = t();
+        const bar = document.getElementById("categoryFilterBar");
+        const pills = STORE_CATEGORIES_LIST.map(c => {
+          const label = isEnglish ? c.en : c.ar;
+          const active = selectedCategory === label ? "active" : "";
+          return `<button type="button" class="cat-pill-btn ${active}" onclick="selectCategory('${label}')">${label}</button>`;
+        }).join("");
+
+        bar.innerHTML = `<button type="button" class="cat-pill-btn ${selectedCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">${tr.allCats} (${allProducts.length})</button>` + pills;
+      } catch {}
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryPills();
+      renderStoreSections();
+    }
+
+    function isFavorite(id) {
+      return favoritesList.some(item => String(item.id) === String(id));
+    }
+
+    function toggleFavorite(productId, ev) {
+      if (ev) ev.stopPropagation();
+      const prod = allProducts.find(p => String(p.id) === String(productId));
+      if (!prod) return;
+
+      const idx = favoritesList.findIndex(item => String(item.id) === String(productId));
+      if (idx >= 0) favoritesList.splice(idx, 1);
+      else favoritesList.push(prod);
+
+      localStorage.setItem("madar_favorites", JSON.stringify(favoritesList));
+      updateBadges();
+      renderStoreSections();
+    }
+
+    function buildProductCard(p) {
+      const tr = t();
+      const priceNum = Number(p.price) || 0;
+      const oldNum = Number(p.old_price) || 0;
+      const priceStr = priceNum.toLocaleString("en-US", { minimumFractionDigits: 2 });
+      const oldStr = oldNum > priceNum ? `<span class="price-old">${oldNum.toLocaleString("en-US")} ${tr.currency}</span>` : "";
+      const promoText = getProdPromo(p);
+      const promo = promoText ? `<span class="promo-tag">${promoText}</span>` : "";
+      const imgSrc = resolveProductImage(p);
+      const favActive = isFavorite(p.id) ? "active" : "";
+
+      return `
+        <article class="product-card">
+          <div class="product-media" onclick="openProductDetail('${p.id}')">
+            ${promo}
+            <button type="button" class="fav-heart-btn ${favActive}" onclick="toggleFavorite('${p.id}', event)">♥</button>
+            <button type="button" class="quick-plus-btn" onclick="quickAddPlus('${p.id}', event)">+</button>
+            <img src="${imgSrc}" alt="${getProdName(p)}">
+          </div>
+          <div class="product-body">
+            <span class="product-cat">${getProdCat(p)}</span>
+            <h3 class="product-title" onclick="openProductDetail('${p.id}')">${getProdName(p)}</h3>
+            <div class="price-line">
+              <span class="price-now">${priceStr} ${tr.currency}</span>
+              ${oldStr}
+            </div>
+            <button type="button" class="btn-card-cart" onclick="addToCart('${p.id}')">${tr.addCartBtn}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderStoreSections() {
+      try {
+        const tr = t();
+        const container = document.getElementById("storeSectionsContainer");
+        const q = document.getElementById("storeSearchInput").value.trim().toLowerCase();
+
+        const filtered = allProducts.filter(p => {
+          const catOk = selectedCategory === "all" || getProdCat(p) === selectedCategory;
+          const qOk = !q || String(getProdName(p)).toLowerCase().includes(q) || String(getProdCat(p)).toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = `<div style="text-align:center; padding:44px; border:1px dashed var(--gold); border-radius:14px;"><h3>${isEnglish ? "No matching products" : "لا توجد منتجات مطابقة"}</h3></div>`;
+          return;
+        }
+
+        const map = new Map();
+        filtered.forEach(p => {
+          const sec = getProdSec(p);
+          if (!map.has(sec)) map.set(sec, []);
+          map.get(sec).push(p);
+        });
+
+        let html = "";
+        map.forEach((items, title) => {
+          html += `
+            <section class="store-section-block">
+              <div class="section-head-bar">
+                <h2>${title}</h2>
+                <span style="font-size:12.5px; color:var(--text-muted); font-weight:800;">${items.length} ${isEnglish ? "items" : "منتج"}</span>
+              </div>
+              <div class="products-grid">
+                ${items.map(buildProductCard).join("")}
+              </div>
+            </section>
+          `;
+        });
+        container.innerHTML = html;
+      } catch {}
+    }
+
+    document.getElementById("storeSearchInput").addEventListener("input", renderStoreSections);
+
+    let currentDetailProduct = null;
+    let selectedVariantText = "";
+
+    function openProductDetail(productId) {
+      const tr = t();
+      const p = allProducts.find(item => String(item.id) === String(productId));
+      if (!p) return;
+      currentDetailProduct = p;
+      const vars = Array.isArray(p.variants) && p.variants.length
+        ? p.variants
+        : (isEnglish ? ["Edition 1", "Edition 2", "Edition 3", "Edition 4"] : ["النوع الأول", "النوع الثاني", "النوع الثالث", "النوع الرابع"]);
+      selectedVariantText = vars[0];
+
+      document.getElementById("detailProdTitle").textContent = getProdName(p);
+      document.getElementById("detailProdNameHeading").textContent = getProdName(p);
+      document.getElementById("detailProdImg").src = resolveProductImage(p);
+      document.getElementById("detailProdCat").textContent = `${isEnglish ? "Category" : "القسم"}: ${getProdCat(p)}`;
+      document.getElementById("detailProdDesc").textContent = getProdDesc(p);
+      document.getElementById("detailProdPrice").textContent = `${(Number(p.price) || 0).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${tr.currency}`;
+      document.getElementById("detailProdOldPrice").textContent = Number(p.old_price) > Number(p.price)
+        ? `${Number(p.old_price).toLocaleString("en-US", { minimumFractionDigits: 2 })} ${tr.currency}` : "";
+
+      const varRow = document.getElementById("productVariantsRow");
+      varRow.innerHTML = vars.map((v, i) => `
+        <button type="button" class="variant-chip ${i === 0 ? 'active' : ''}" onclick="selectVariantChip(this, '${v}')">${v}</button>
+      `).join("");
+
+      document.getElementById("detailSpecsTable").innerHTML = isEnglish
+        ? `<tr><td>Brand</td><td>MADAR</td></tr><tr><td>Category</td><td>${getProdCat(p)}</td></tr><tr><td>Shipping</td><td>${deliveryState.addressText}</td></tr><tr><td>Availability</td><td>In Stock</td></tr>`
+        : `<tr><td>العلامة التجارية</td><td>مدار MADAR</td></tr><tr><td>القسم</td><td>${getProdCat(p)}</td></tr><tr><td>التوصيل</td><td>${deliveryState.addressText}</td></tr><tr><td>التوفر</td><td>متوفر</td></tr>`;
+
+      const addBtn = document.getElementById("detailAddMainBtn");
+      addBtn.textContent = tr.addCartBtn;
+      addBtn.onclick = () => {
+        closeProductDetailModal();
+        addToCart(p.id, true, selectedVariantText);
+      };
+
+      const companions = allProducts.filter(item => String(item.id) !== String(p.id)).slice(0, 3);
+      document.getElementById("bundleItemsGrid").innerHTML = companions.map(c => `
+        <label class="bundle-item-card" style="cursor:pointer;">
+          <input type="checkbox" class="bundle-chk" data-price="${Number(c.price) || 0}" data-id="${c.id}" checked onchange="recalcBundleTotal()">
+          <strong style="display:block; font-size:13px; color:var(--navy); margin-top:4px;">${getProdName(c)}</strong>
+          <span style="font-size:13px; font-weight:900; color:var(--gold-dark);">${(Number(c.price) || 0).toLocaleString("en-US")} ${tr.currency}</span>
+        </label>
+      `).join("");
+      recalcBundleTotal();
+
+      const sameCat = allProducts.filter(item => String(item.id) !== String(p.id) && getProdCat(item) === getProdCat(p));
+      const extraPool = sameCat.length > 0 ? sameCat : allProducts.filter(item => String(item.id) !== String(p.id));
+      document.getElementById("moreSimilarProductsGrid").innerHTML = extraPool.slice(0, 4).map(buildProductCard).join("");
+
+      document.getElementById("productDetailModal").classList.add("open");
+    }
+
+    function selectVariantChip(btn, vText) {
+      selectedVariantText = vText;
+      document.querySelectorAll("#productVariantsRow .variant-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function closeProductDetailModal() {
+      document.getElementById("productDetailModal").classList.remove("open");
+    }
+
+    function recalcBundleTotal() {
+      if (!currentDetailProduct) return;
+      const tr = t();
+      let sum = Number(currentDetailProduct.price) || 0;
+      document.querySelectorAll(".bundle-chk:checked").forEach(chk => {
+        sum += Number(chk.dataset.price) || 0;
+      });
+      document.getElementById("bundleCombinedTotal").textContent = isEnglish
+        ? `Combined Total: ${sum.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${tr.currency}`
+        : `مجموع المنتج مع المحدد: ${sum.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${tr.currency}`;
+    }
+
+    function addSelectedBundleToCart() {
+      if (!currentDetailProduct) return;
+      addToCart(currentDetailProduct.id, false, selectedVariantText);
+      document.querySelectorAll(".bundle-chk:checked").forEach(chk => {
+        addToCart(chk.dataset.id, false);
+      });
+      closeProductDetailModal();
+      openCartDrawer();
+    }
+
+    function quickAddPlus(productId, ev) {
+      if (ev) ev.stopPropagation();
+      addToCart(productId, false);
+    }
+
+    function addToCart(productId, openAfter = true, variantLabel = "") {
+      const u = getActiveUser();
+      if (!u || !u.email) {
+        alert(isEnglish ? "Please login first to add items to your cart." : "يرجى تسجيل الدخول أولاً لإضافة المنتجات إلى عربة التسوق.");
+        window.location.href = "auth/login.html";
+        return;
+      }
+      const prod = allProducts.find(p => String(p.id) === String(productId));
+      if (!prod) return;
+
+      const fullName = variantLabel ? `${getProdName(prod)} (${variantLabel})` : getProdName(prod);
+      const existing = shoppingCart.find(i => i.name === fullName);
+      if (existing) existing.quantity += 1;
+      else shoppingCart.push({ id: prod.id, name: fullName, price: Number(prod.price) || 0, quantity: 1 });
+
+      localStorage.setItem("madar_cart", JSON.stringify(shoppingCart));
+      updateBadges();
+      if (openAfter) openCartDrawer();
+    }
+
+    function updateBadges() {
+      document.getElementById("favCountBadge").textContent = favoritesList.length;
+      document.getElementById("cartCountBadge").textContent = shoppingCart.reduce((s, it) => s + it.quantity, 0);
+    }
+
+    function openCartDrawer() {
+      const u = getActiveUser();
+      if (!u || !u.email) {
+        alert(isEnglish ? "Please login first to view your cart." : "يرجى تسجيل الدخول أولاً لعرض عربة التسوق.");
+        return;
+      }
+      const tr = t();
+      document.getElementById("cartDeliveryNotice").textContent = deliveryState.inZone
+        ? `✓ ${deliveryState.addressText} (${tr.inZonePin})`
+        : `✕ ${deliveryState.addressText} (${tr.outZonePin})`;
+
+      const list = document.getElementById("cartItemsList");
+      const totalEl = document.getElementById("cartTotalAmount");
+      if (!shoppingCart.length) {
+        list.innerHTML = `<p style="text-align:center; padding:30px 0; color:var(--text-muted);">${isEnglish ? "Your cart is empty." : "عربة التسوق فارغة حالياً."}</p>`;
+        totalEl.textContent = `0.00 ${tr.currency}`;
+      } else {
+        let total = 0;
+        list.innerHTML = shoppingCart.map((it, idx) => {
+          total += it.price * it.quantity;
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+              <div>
+                <strong style="display:block; font-size:13.5px; color:var(--navy);">${it.name}</strong>
+                <small style="color:var(--gold-dark); font-weight:800;">${it.price.toLocaleString("en-US")} ${tr.currency} × ${it.quantity}</small>
+              </div>
+              <button type="button" onclick="removeCartItem(${idx})" style="background:#fee2e2; color:#b91c1c; border:0; border-radius:7px; padding:4px 9px; font-weight:800; cursor:pointer;">${isEnglish ? "Remove" : "حذف"}</button>
+            </div>
+          `;
+        }).join("");
+        totalEl.textContent = `${total.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${tr.currency}`;
+      }
+      document.getElementById("cartDrawerBackdrop").classList.add("open");
+    }
+
+    function closeCartDrawer() {
+      document.getElementById("cartDrawerBackdrop").classList.remove("open");
+    }
+
+    function removeCartItem(i) {
+      shoppingCart.splice(i, 1);
+      localStorage.setItem("madar_cart", JSON.stringify(shoppingCart));
+      updateBadges();
+      openCartDrawer();
+    }
+
+    async function submitCustomerOrder() {
+      const u = getActiveUser();
+      if (!u || !shoppingCart.length) return;
+      if (!deliveryState.inZone) {
+        alert(isEnglish ? "Selected location is out of delivery zone." : "الموقع المحدد خارج نطاق التوصيل.");
+        return;
+      }
+
+      const total = shoppingCart.reduce((s, it) => s + it.price * it.quantity, 0);
+      if (!IS_GITHUB_PAGES) {
+        try {
+          await fetch(`${API_BASE}/api/orders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              customer_name: u.name || u.username,
+              username: u.username || u.name,
+              email: u.email,
+              city: deliveryState.addressText,
+              items: shoppingCart,
+              total
+            })
+          });
+        } catch {}
+      }
+
+      shoppingCart = [];
+      localStorage.setItem("madar_cart", "[]");
+      updateBadges();
+      closeCartDrawer();
+      alert(isEnglish ? "Your order has been submitted to MADAR!" : "تم إرسال طلبك بنجاح إلى متجر مدار!");
+    }
+
+    function openFavoritesModal() {
+      const box = document.getElementById("favoritesListContainer");
+      if (!favoritesList.length) {
+        box.innerHTML = `<p style="text-align:center; padding:24px; color:var(--text-muted);">${isEnglish ? "No favorite products yet." : "لا توجد منتجات في المفضلة بعد."}</p>`;
+      } else {
+        box.innerHTML = favoritesList.map(buildProductCard).join("");
+      }
+      document.getElementById("favoritesModal").classList.add("open");
+    }
+    function closeFavoritesModal() {
+      document.getElementById("favoritesModal").classList.remove("open");
+    }
+
+    async function openOrdersModal() {
+      const u = getActiveUser();
+      const box = document.getElementById("customerOrdersList");
+      if (!u || !u.email) {
+        box.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);">${isEnglish ? "Please login to view your orders." : "سجّل دخولك لعرض طلباتك."}</p>`;
+        document.getElementById("ordersModal").classList.add("open");
+        return;
+      }
+      if (IS_GITHUB_PAGES) {
+        box.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);">Orders are synced when connected to the backend server.</p>`;
+        document.getElementById("ordersModal").classList.add("open");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/orders`, { cache: "no-store" });
+        const data = res.ok ? await res.json() : { orders: [] };
+        const mine = (Array.isArray(data.orders) ? data.orders : []).filter(o => String(o.email || "").toLowerCase() === String(u.email).toLowerCase());
+        box.innerHTML = mine.length
+          ? mine.map(o => `<div style="border:1px solid var(--border); border-radius:10px; padding:12px;"><strong>${isEnglish ? "Order" : "طلب"} #${o.id}</strong> — <span>${Number(o.total || 0).toLocaleString("en-US")} ${t().currency}</span></div>`).join("")
+          : `<p style="text-align:center; padding:20px; color:var(--text-muted);">${isEnglish ? "No orders yet." : "لا توجد طلبات مسجلة لحسابك حتى الآن."}</p>`;
+      } catch {
+        box.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);">${isEnglish ? "Unable to load orders." : "تعذر جلب الطلبات حالياً."}</p>`;
+      }
+      document.getElementById("ordersModal").classList.add("open");
+    }
+    function closeOrdersModal() {
+      document.getElementById("ordersModal").classList.remove("open");
+    }
+
+    document.documentElement.style.overflowY = "auto";
+    document.body.style.overflowY = "auto";
+
+    initHeaderUser();
+    updateBadges();
+    loadProducts().then(() => applyLanguageToPage());
+  </script>
+</body>
+</html>

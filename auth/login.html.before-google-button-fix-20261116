@@ -1,0 +1,273 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سجّل الدخول إلى متجر مَدار.">
+
+  <title>دخول إلى مَدار | MADAR</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body class="auth-page auth-login-page">
+
+  <main class="auth-layout">
+
+    <!-- الجانب التعريفي -->
+    <aside class="auth-brand-panel">
+
+      <a class="auth-brand-logo" href="../index.html">
+        <span>مَدار ✦</span>
+        <small>MADAR</small>
+      </a>
+
+      <div class="auth-brand-copy">
+        <p>عالمك في مَدار واحد</p>
+
+        <h1>
+          تسوّق بذكاء<br>
+          وعِش تجربة استثنائية
+        </h1>
+
+        <span></span>
+      </div>
+
+      <img
+        class="auth-brand-image"
+        src="../assets/images/hero-electronics.jpg"
+        alt=""
+      >
+
+      <div class="auth-brand-glow" aria-hidden="true"></div>
+
+      <p class="auth-brand-foot">
+        مَدار.. أكثر من مجرد متجر
+      </p>
+
+    </aside>
+
+    <!-- قسم تسجيل الدخول -->
+    <section class="auth-form-panel">
+
+      <nav class="auth-quick-nav" aria-label="روابط سريعة">
+        <a href="../index.html">⌂ الرئيسية</a>
+        <a href="../pages/contact.html">؟ المساعدة</a>
+      </nav>
+
+      <div class="auth-form-inner">
+
+        <div class="auth-user-mark" aria-hidden="true">♟</div>
+
+        <span class="auth-title-rule" aria-hidden="true"></span>
+
+        <p class="auth-eyebrow">
+          مرحباً بك في متجر مَدار
+        </p>
+
+        <h2 data-auth-title>
+          تسجيل الدخول
+        </h2>
+
+        <p class="auth-subtitle" data-auth-description>
+          سجّل دخولك للمتابعة إلى حسابك.
+        </p>
+
+        <!-- تسجيل الدخول بالبريد الإلكتروني -->
+        <form
+          class="auth-form"
+          data-auth-form
+          data-auth-mode="login"
+        >
+
+          <label class="auth-field" for="email">
+            <span>البريد الإلكتروني</span>
+
+            <span class="auth-input-wrap">
+
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="أدخل بريدك الإلكتروني"
+                autocomplete="email"
+                required
+              >
+
+              <b aria-hidden="true">✉</b>
+
+            </span>
+          </label>
+
+          <label class="auth-field" for="password">
+            <span>كلمة المرور</span>
+
+            <span class="auth-input-wrap">
+
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="أدخل كلمة المرور"
+                autocomplete="current-password"
+                minlength="12"
+                required
+              >
+
+              <b aria-hidden="true">♙</b>
+
+              <button
+                type="button"
+                class="password-visibility"
+                aria-label="إظهار كلمة المرور"
+                data-password-toggle
+              >
+                ◉
+              </button>
+
+            </span>
+          </label>
+
+          <button
+            class="auth-submit"
+            type="submit"
+            data-submit-label
+          >
+            دخول إلى مَدار
+            <span aria-hidden="true">↪</span>
+          </button>
+
+        </form>
+
+        <div class="auth-divider">
+          <span>أو</span>
+        </div>
+
+        <!-- إنشاء حساب -->
+        <p class="auth-switch-copy auth-register-action">
+          ليس لديك حساب؟
+          <a href="register.html">إنشاء حساب جديد</a>
+        </p>
+
+        <!-- تسجيل الدخول باستخدام Google -->
+        <a
+          class="google-signin-button"
+          id="google-signin-button"
+          href="#"
+          role="button"
+        >
+
+          <span class="google-mark" aria-hidden="true">G</span>
+
+          <span>تسجيل الدخول عبر Google</span>
+
+        </a>
+
+        <div class="auth-form-options">
+
+          <label>
+            <input type="checkbox" name="remember">
+            تذكرني
+          </label>
+
+          <a href="forgot-password.html">
+            نسيت كلمة المرور؟
+          </a>
+
+        </div>
+
+        <!-- رسائل الحالة والأخطاء -->
+        <p
+          class="status-message auth-status"
+          id="auth-status"
+          data-auth-status
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- شريط المميزات -->
+  <footer class="auth-trust-bar">
+
+    <span>♢ دفع آمن وموثوق</span>
+    <i></i>
+
+    <span>▣ شحن سريع لجميع المناطق</span>
+    <i></i>
+
+    <span>♧ دعم فني على مدار الساعة</span>
+
+  </footer>
+
+
+  <!-- مكتبة Supabase بإصدار محدد -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
+
+  <!-- إعداد اتصال مشروع MADAR -->
+  <script>
+    (() => {
+      "use strict";
+
+      const SUPABASE_URL =
+        "https://dukmhpmwcegdytmnkwmn.supabase.co";
+
+      const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable_aBJQlZ4DL-wueBywa2JYiA_KSHqdsU7";
+
+      if (
+        window.supabase &&
+        typeof window.supabase.createClient === "function"
+      ) {
+        window.madarSupabase = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY
+        );
+      }
+    })();
+  </script>
+
+
+  <!-- ملفات الحساب الموجودة في المشروع -->
+  <script src="../js/account.js"></script>
+
+
+  <!-- تسجيل الدخول عبر Google من خادم مَدار -->
+  <script>
+    (() => {
+      "use strict";
+
+      const googleButton = document.getElementById("google-signin-button");
+      if (!googleButton) return;
+
+      googleButton.addEventListener("click", event => {
+        event.preventDefault();
+
+        if (googleButton.getAttribute("aria-disabled") === "true") return;
+
+        googleButton.setAttribute("aria-disabled", "true");
+        googleButton.style.pointerEvents = "none";
+        googleButton.innerHTML = "<span>جارٍ الاتصال بحساب Google...</span>";
+
+        window.location.assign("/api/auth/google");
+      });
+    })();
+  </script>
+
+</body>
+</html>
